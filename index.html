@@ -133,7 +133,7 @@
   <!-- Компактная шапка в стиле My Fair Lady -->
   <header class="sticky top-0 z-30 border-b border-[#E5D7C3] dark:border-[#D4B475]/20 bg-[#FEFBF5]/92 dark:bg-[#191216]/90 backdrop-blur-md transition-colors">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-3">
-      
+
       <!-- Левая часть: вензель и компактный заголовок -->
       <div class="flex items-center gap-3 min-w-0">
         <!-- Декоративная камея-вензель -->
@@ -281,7 +281,7 @@
     <!-- ========================================================== -->
     <div id="section-weight" class="space-y-6 animate-in">
       <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        
+
         <!-- Центральный украшенный график веса (8 колонок) -->
         <div class="lg:col-span-8 lady-card ornate-frame rounded-3xl p-5 sm:p-7 flex flex-col justify-between overflow-hidden">
           <!-- Четыре угловые виньетки ар-нуво -->
@@ -315,7 +315,7 @@
                 </div>
                 <p id="chartSubtitle" class="font-editorial italic text-xs text-[#2C221E]/65 dark:text-[#F5ECE3]/65 mt-1">Абсолютный вес в килограммах</p>
               </div>
-              
+
               <!-- Переключатель режимов графика веса -->
               <div class="inline-flex p-1 bg-[#F2E7D6] dark:bg-[#191216] rounded-full border border-[#E5D7C3] dark:border-[#D4B475]/20 self-start sm:self-auto" role="group">
                 <button type="button" id="modeBtn-weight" onclick="window.setChartMode('weight')" class="px-3 py-1.5 text-xs font-medium rounded-full transition cursor-pointer">
@@ -409,7 +409,7 @@
         </div>
       </section>
 
-      <!-- Карточки участниц (без лишнего заголовка) -->
+      <!-- Карточки участниц -->
       <section>
         <div id="participantCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
           <!-- Карточки рендерятся JS -->
@@ -459,7 +459,7 @@
     <!-- ========================================================== -->
     <div id="section-steps" class="hidden space-y-6 animate-in">
       <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        
+
         <!-- График сравнения шагов (8 колонок) -->
         <div class="lg:col-span-8 lady-card ornate-frame rounded-3xl p-5 sm:p-7 flex flex-col justify-between overflow-hidden">
           <!-- Угловые виньетки -->
@@ -489,7 +489,7 @@
                 </div>
                 <p id="stepsChartSubtitle" class="font-editorial italic text-xs text-[#2C221E]/65 dark:text-[#F5ECE3]/65 mt-1">Количество пройденных шагов по дням</p>
               </div>
-              
+
               <div class="inline-flex p-1 bg-[#F2E7D6] dark:bg-[#191216] rounded-full border border-[#E5D7C3] dark:border-[#D4B475]/20 self-start sm:self-auto" role="group">
                 <button type="button" id="stepsModeBtn-count" onclick="window.setStepsChartMode('count')" class="px-3 py-1.5 text-xs font-medium rounded-full transition cursor-pointer">
                   Шаги (шт)
@@ -646,7 +646,7 @@
       </div>
 
       <p class="font-editorial text-xs sm:text-sm text-[#2C221E]/75 dark:text-[#F5ECE3]/75 leading-relaxed mb-4">
-        Ваш скрипт Google Apps Script уже подключён по умолчанию. Все изменения автоматически сохраняются в вашу таблицу и видны всем участницам.
+        Ваш скрипт Google Apps Script уже подключён по умолчанию. Все изменения автоматически сохраняются в вашу таблицу и видны всем участницам. Страница обновляется сама каждые 30 секунд.
       </p>
 
       <div class="space-y-4">
@@ -778,10 +778,12 @@
       // ==========================================
       // КОНСТАНТЫ И ВСТРОЕННЫЙ GOOGLE APPS SCRIPT URL
       // ==========================================
-      const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwpASzdURCT7Ht6PaftDPlmDhrgrrtyIqyYKUGaSLK92AjY1TaRvjKQ2GNZnfmo0H4AuA/exec';
+      const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzaMlKpifXOG0BjPwPnaAjFLWpeLy0Y63qPRN9dHeAIE5Ox3XHO4EOgA4RNy9JgWXeo1g/exec';
       const STORAGE_KEY = 'myfairlady_wellness_v4';
       const THEME_KEY = 'myfairlady_theme_v4';
-      const API_URL_KEY = 'myfairlady_gsheet_api_v4';
+      // Новый ключ: старый сохранённый адрес скрипта в браузере больше не используется
+      const API_URL_KEY = 'myfairlady_gsheet_api_v5';
+      const SYNC_INTERVAL_MS = 30000;
 
       const PALETTE = [
         { hex: '#B85D6F', name: 'Пудровая роза' },
@@ -794,16 +796,21 @@
         { hex: '#9A7894', name: 'Сиреневый туман' }
       ];
 
-      let state = {
-        participants: [],
-        entries: [],
-        stepEntries: [],
-        selectedParticipantIds: [],
-        activeSection: 'weight',
-        chartMode: 'weight',
-        stepsChartMode: 'count',
-        isDemo: false
-      };
+      function emptyState() {
+        return {
+          participants: [],
+          entries: [],
+          stepEntries: [],
+          deletedIds: [],
+          selectedParticipantIds: [],
+          activeSection: 'weight',
+          chartMode: 'weight',
+          stepsChartMode: 'count',
+          isDemo: false
+        };
+      }
+
+      let state = emptyState();
 
       let currentTheme = 'light';
       let selectedColor = PALETTE[0].hex;
@@ -1013,22 +1020,45 @@
           participants: state.participants,
           entries: mappedEntries,
           stepEntries: mappedSteps,
+          deletedIds: state.deletedIds,
           isDemo: state.isDemo,
           updatedAt: new Date().toISOString()
         };
       }
 
-      function applyCloudPayload(payload) {
-        if (!payload || typeof payload !== 'object') return false;
-        const incomingUsers = Array.isArray(payload.participants)
-          ? payload.participants
-          : Array.isArray(payload.users)
-            ? payload.users
-            : null;
+      function persistLocal() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
 
-        if (!incomingUsers) return false;
+      async function fetchCloud() {
+        const sep = cloudApiUrl.indexOf('?') !== -1 ? '&' : '?';
+        const res = await fetch(cloudApiUrl + sep + 't=' + Date.now(), { redirect: 'follow' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        try {
+          return JSON.parse(await res.text());
+        } catch (e) {
+          throw new Error('Скрипт вернул не JSON: проверьте доступ «Все» в развертывании');
+        }
+      }
 
-        const normalizedParticipants = incomingUsers.map(function (p) {
+      // Слияние данных из таблицы с локальными: ничего не затираем, удаления учитываем.
+      // preferLocal = true: при совпадении записи побеждает локальная версия.
+      function mergeRemote(remote, preferLocal) {
+        const deleted = new Set((state.deletedIds || []).concat(remote.deletedIds || []));
+        state.deletedIds = Array.from(deleted);
+
+        function union(remoteList, localList, keyFn) {
+          const first = preferLocal ? remoteList : localList;
+          const second = preferLocal ? localList : remoteList;
+          const m = new Map();
+          first.forEach(function (i) { m.set(keyFn(i), i); });
+          second.forEach(function (i) { m.set(keyFn(i), i); });
+          return Array.from(m.values()).filter(function (i) { return !deleted.has(i.id); });
+        }
+
+        const rUsers = (remote.participants || remote.users || []).map(function (p) {
           return {
             id: p.id,
             name: p.name,
@@ -1038,116 +1068,97 @@
             dailyStepsGoal: Number(p.dailyStepsGoal) || 9000
           };
         });
+        const rEntries = (remote.entries || []).map(function (e) {
+          return {
+            id: e.id,
+            participantId: e.participantId || e.userId,
+            date: e.date,
+            weight: Number(e.weight),
+            note: e.note || ''
+          };
+        });
+        const rSteps = (remote.stepEntries || []).map(function (s) {
+          return {
+            id: s.id,
+            participantId: s.participantId || s.userId,
+            date: s.date,
+            steps: Number(s.steps),
+            note: s.note || ''
+          };
+        });
 
-        const validIds = new Set(normalizedParticipants.map(function (p) { return p.id; }));
-        const keptSelection = state.selectedParticipantIds.filter(function (id) { return validIds.has(id); });
+        state.participants = union(rUsers, state.participants, function (p) { return p.id; });
+        const ids = new Set(state.participants.map(function (p) { return p.id; }));
+        state.entries = union(rEntries, state.entries, function (e) { return e.participantId + '|' + e.date; })
+          .filter(function (e) { return ids.has(e.participantId); });
+        state.stepEntries = union(rSteps, state.stepEntries, function (s) { return s.participantId + '|' + s.date; })
+          .filter(function (s) { return ids.has(s.participantId); });
 
-        state.participants = normalizedParticipants;
-        state.entries = Array.isArray(payload.entries)
-          ? payload.entries.map(function (e) {
-              return {
-                id: e.id || ('w_' + Math.random().toString(36).slice(2, 8)),
-                participantId: e.participantId || e.userId,
-                date: e.date,
-                weight: Number(e.weight),
-                note: e.note || ''
-              };
-            })
-          : [];
-
-        state.stepEntries = Array.isArray(payload.stepEntries)
-          ? payload.stepEntries.map(function (s) {
-              return {
-                id: s.id || ('s_' + Math.random().toString(36).slice(2, 8)),
-                participantId: s.participantId || s.userId,
-                date: s.date,
-                steps: Number(s.steps),
-                note: s.note || ''
-              };
-            })
-          : [];
-
-        state.selectedParticipantIds = keptSelection.length > 0
-          ? keptSelection
-          : normalizedParticipants.map(function (p) { return p.id; });
-
-        if (typeof payload.isDemo === 'boolean') {
-          state.isDemo = payload.isDemo;
+        state.selectedParticipantIds = state.selectedParticipantIds.filter(function (id) { return ids.has(id); });
+        if (state.selectedParticipantIds.length === 0) {
+          state.selectedParticipantIds = state.participants.map(function (p) { return p.id; });
         }
-
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (e) {}
-
-        renderAll();
-        return true;
+        if (state.participants.length > 0 && typeof remote.isDemo === 'boolean' && !remote.isDemo) {
+          state.isDemo = false;
+        }
       }
 
       async function syncFromCloud(showNotification) {
         if (!cloudApiUrl) return;
         updateCloudStatusUI('syncing');
-
         try {
-          const sep = cloudApiUrl.indexOf('?') !== -1 ? '&' : '?';
-          const res = await fetch(cloudApiUrl + sep + 't=' + Date.now(), {
-            method: 'GET',
-            redirect: 'follow'
-          });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-
-          const rawText = await res.text();
-          let data = null;
-          try {
-            data = JSON.parse(rawText);
-          } catch (parseErr) {
-            throw new Error('Некорректный JSON от Google Apps Script');
-          }
-
-          if (!data || data.empty === true || (!Array.isArray(data.participants) && !Array.isArray(data.users))) {
-            // Таблица пока пуста — отправляем в неё текущее стартовое состояние
-            await pushToCloud(false);
-            if (showNotification) showToast('Таблица инициализирована текущими данными');
+          const remote = await fetchCloud();
+          if (remote.empty === true || !(remote.participants || remote.users)) {
+            // Таблица пуста — записываем в неё текущие данные
+            await pushToCloud(showNotification);
             return;
           }
-
-          const applied = applyCloudPayload(data);
-          if (applied) {
-            updateCloudStatusUI('synced');
-            if (showNotification) showToast('Данные обновлены из Google Таблицы');
-          } else {
-            updateCloudStatusUI('synced');
-          }
+          mergeRemote(remote, false);
+          persistLocal();
+          renderAll();
+          updateCloudStatusUI('synced');
+          if (showNotification) showToast('Данные обновлены из Google Таблицы');
         } catch (err) {
           console.error('Ошибка синхронизации (GET):', err);
           updateCloudStatusUI('error');
-          if (showNotification) {
-            showToast('Не удалось загрузить данные из Google Таблицы', 'error');
-          }
+          if (showNotification) showToast('Не удалось загрузить данные: ' + err.message, 'error');
         }
       }
 
-      async function pushToCloud(showNotification) {
+      // Отправки идут по очереди, чтобы быстрые подряд изменения не перезатирали друг друга
+      let pushChain = Promise.resolve();
+      function pushToCloud(showNotification) {
+        pushChain = pushChain.then(function () { return doPush(showNotification); });
+        return pushChain;
+      }
+
+      async function doPush(showNotification) {
         if (!cloudApiUrl) return;
         updateCloudStatusUI('syncing');
-
         try {
+          const remote = await fetchCloud();
+          if (remote && !remote.empty) mergeRemote(remote, true);
+
           const res = await fetch(cloudApiUrl, {
             method: 'POST',
-            headers: {
-              'Content-Type': 'text/plain;charset=utf-8'
-            },
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             redirect: 'follow',
             body: JSON.stringify(buildCloudPayload())
           });
           if (!res.ok) throw new Error('HTTP ' + res.status);
+
+          let reply = null;
+          try { reply = JSON.parse(await res.text()); } catch (e) {}
+          if (reply && reply.ok === false) throw new Error(reply.error || 'скрипт вернул ошибку');
+
+          persistLocal();
+          renderAll();
           updateCloudStatusUI('synced');
           if (showNotification) showToast('Сохранено в Google Таблицу');
         } catch (err) {
           console.error('Ошибка синхронизации (POST):', err);
           updateCloudStatusUI('error');
-          if (showNotification) {
-            showToast('Ошибка при отправке в Google Таблицу', 'error');
-          }
+          if (showNotification) showToast('Ошибка отправки: ' + err.message, 'error');
         }
       }
 
@@ -1206,7 +1217,9 @@
       // ==========================================
       // ДАННЫЕ ПО УМОЛЧАНИЮ (2 УЧАСТНИЦЫ)
       // ==========================================
-      function generateDemoData() {
+      function generateDemoData(seed) {
+        // seed делает идентификаторы уникальными при повторном возврате демо-данных
+        const sx = seed || '';
         const today = new Date();
         function formatDateOffset(daysAgo) {
           const d = new Date(today);
@@ -1214,66 +1227,74 @@
           return d.toISOString().split('T')[0];
         }
 
+        const A = 'lady_alina' + sx;
+        const S = 'lady_sofia' + sx;
+
         const participants = [
-          {
-            id: 'lady_alina',
-            name: 'Алина',
-            color: '#B85D6F',
-            startWeight: 64.5,
-            targetWeight: 57.0,
-            dailyStepsGoal: 9000
-          },
-          {
-            id: 'lady_sofia',
-            name: 'София',
-            color: '#8E6C88',
-            startWeight: 70.8,
-            targetWeight: 62.0,
-            dailyStepsGoal: 10000
-          }
+          { id: A, name: 'Алина', color: '#B85D6F', startWeight: 64.5, targetWeight: 57.0, dailyStepsGoal: 9000 },
+          { id: S, name: 'София', color: '#8E6C88', startWeight: 70.8, targetWeight: 62.0, dailyStepsGoal: 10000 }
         ];
 
         const entries = [
-          { id: 'w1', participantId: 'lady_alina', date: formatDateOffset(28), weight: 64.5, note: 'Начало нашего дневника' },
-          { id: 'w2', participantId: 'lady_alina', date: formatDateOffset(21), weight: 63.6, note: 'После пилатеса' },
-          { id: 'w3', participantId: 'lady_alina', date: formatDateOffset(14), weight: 62.8, note: 'Лёгкий ужин' },
-          { id: 'w4', participantId: 'lady_alina', date: formatDateOffset(7),  weight: 62.1, note: 'Прекрасное самочувствие' },
-          { id: 'w5', participantId: 'lady_alina', date: formatDateOffset(1),  weight: 61.5, note: 'Чувствую лёгкость' },
+          { id: 'w1' + sx, participantId: A, date: formatDateOffset(28), weight: 64.5, note: 'Начало нашего дневника' },
+          { id: 'w2' + sx, participantId: A, date: formatDateOffset(21), weight: 63.6, note: 'После пилатеса' },
+          { id: 'w3' + sx, participantId: A, date: formatDateOffset(14), weight: 62.8, note: 'Лёгкий ужин' },
+          { id: 'w4' + sx, participantId: A, date: formatDateOffset(7),  weight: 62.1, note: 'Прекрасное самочувствие' },
+          { id: 'w5' + sx, participantId: A, date: formatDateOffset(1),  weight: 61.5, note: 'Чувствую лёгкость' },
 
-          { id: 'w6',  participantId: 'lady_sofia', date: formatDateOffset(28), weight: 70.8, note: 'Вместе с Алиной к цели' },
-          { id: 'w7',  participantId: 'lady_sofia', date: formatDateOffset(21), weight: 69.7, note: 'Вечерние прогулки в саду' },
-          { id: 'w8',  participantId: 'lady_sofia', date: formatDateOffset(14), weight: 68.9, note: 'Лёгкий ужин' },
-          { id: 'w9',  participantId: 'lady_sofia', date: formatDateOffset(7),  weight: 68.1, note: '' },
-          { id: 'w10', participantId: 'lady_sofia', date: formatDateOffset(0),  weight: 67.4, note: 'Прекрасное самочувствие' }
+          { id: 'w6' + sx,  participantId: S, date: formatDateOffset(28), weight: 70.8, note: 'Вместе с Алиной к цели' },
+          { id: 'w7' + sx,  participantId: S, date: formatDateOffset(21), weight: 69.7, note: 'Вечерние прогулки в саду' },
+          { id: 'w8' + sx,  participantId: S, date: formatDateOffset(14), weight: 68.9, note: 'Лёгкий ужин' },
+          { id: 'w9' + sx,  participantId: S, date: formatDateOffset(7),  weight: 68.1, note: '' },
+          { id: 'w10' + sx, participantId: S, date: formatDateOffset(0),  weight: 67.4, note: 'Прекрасное самочувствие' }
         ];
 
         const stepEntries = [
-          { id: 's1', participantId: 'lady_alina', date: formatDateOffset(6), steps: 8400, note: 'Утренний променад' },
-          { id: 's2', participantId: 'lady_alina', date: formatDateOffset(5), steps: 9600, note: 'Прогулка в парке' },
-          { id: 's3', participantId: 'lady_alina', date: formatDateOffset(4), steps: 7200, note: 'Неспешный день' },
-          { id: 's4', participantId: 'lady_alina', date: formatDateOffset(3), steps: 10500, note: 'Встреча с подругами' },
-          { id: 's5', participantId: 'lady_alina', date: formatDateOffset(2), steps: 9100, note: 'Вечерний моцион' },
-          { id: 's6', participantId: 'lady_alina', date: formatDateOffset(1), steps: 11200, note: 'Долгая прогулка' },
-          { id: 's7', participantId: 'lady_alina', date: formatDateOffset(0), steps: 8800, note: 'Утренний кофе и шаги' },
+          { id: 's1' + sx, participantId: A, date: formatDateOffset(6), steps: 8400, note: 'Утренний променад' },
+          { id: 's2' + sx, participantId: A, date: formatDateOffset(5), steps: 9600, note: 'Прогулка в парке' },
+          { id: 's3' + sx, participantId: A, date: formatDateOffset(4), steps: 7200, note: 'Неспешный день' },
+          { id: 's4' + sx, participantId: A, date: formatDateOffset(3), steps: 10500, note: 'Встреча с подругами' },
+          { id: 's5' + sx, participantId: A, date: formatDateOffset(2), steps: 9100, note: 'Вечерний моцион' },
+          { id: 's6' + sx, participantId: A, date: formatDateOffset(1), steps: 11200, note: 'Долгая прогулка' },
+          { id: 's7' + sx, participantId: A, date: formatDateOffset(0), steps: 8800, note: 'Утренний кофе и шаги' },
 
-          { id: 's8',  participantId: 'lady_sofia', date: formatDateOffset(6), steps: 9200, note: 'Прогулка в парке' },
-          { id: 's9',  participantId: 'lady_sofia', date: formatDateOffset(5), steps: 10800, note: 'Пешком по центру' },
-          { id: 's10', participantId: 'lady_sofia', date: formatDateOffset(4), steps: 8600, note: 'Вечерний моцион' },
-          { id: 's11', participantId: 'lady_sofia', date: formatDateOffset(3), steps: 9900, note: '' },
-          { id: 's12', participantId: 'lady_sofia', date: formatDateOffset(2), steps: 11600, note: 'Ботанический сад' },
-          { id: 's13', participantId: 'lady_sofia', date: formatDateOffset(1), steps: 9500, note: 'Утренний променад' },
-          { id: 's14', participantId: 'lady_sofia', date: formatDateOffset(0), steps: 10400, note: 'Норма выполнена' }
+          { id: 's8' + sx,  participantId: S, date: formatDateOffset(6), steps: 9200, note: 'Прогулка в парке' },
+          { id: 's9' + sx,  participantId: S, date: formatDateOffset(5), steps: 10800, note: 'Пешком по центру' },
+          { id: 's10' + sx, participantId: S, date: formatDateOffset(4), steps: 8600, note: 'Вечерний моцион' },
+          { id: 's11' + sx, participantId: S, date: formatDateOffset(3), steps: 9900, note: '' },
+          { id: 's12' + sx, participantId: S, date: formatDateOffset(2), steps: 11600, note: 'Ботанический сад' },
+          { id: 's13' + sx, participantId: S, date: formatDateOffset(1), steps: 9500, note: 'Утренний променад' },
+          { id: 's14' + sx, participantId: S, date: formatDateOffset(0), steps: 10400, note: 'Норма выполнена' }
         ];
 
         return {
           participants: participants,
           entries: entries,
           stepEntries: stepEntries,
+          deletedIds: [],
           selectedParticipantIds: participants.map(function (p) { return p.id; }),
           activeSection: 'weight',
           chartMode: 'weight',
           stepsChartMode: 'count',
           isDemo: true
+        };
+      }
+
+      function normalizeLoadedState(parsed) {
+        return {
+          participants: parsed.participants.map(function (p) {
+            return Object.assign({}, p, { dailyStepsGoal: Number(p.dailyStepsGoal) || 9000 });
+          }),
+          entries: Array.isArray(parsed.entries) ? parsed.entries : [],
+          stepEntries: Array.isArray(parsed.stepEntries) ? parsed.stepEntries : [],
+          deletedIds: Array.isArray(parsed.deletedIds) ? parsed.deletedIds : [],
+          selectedParticipantIds: Array.isArray(parsed.selectedParticipantIds)
+            ? parsed.selectedParticipantIds
+            : parsed.participants.map(function (p) { return p.id; }),
+          activeSection: parsed.activeSection || 'weight',
+          chartMode: parsed.chartMode || 'weight',
+          stepsChartMode: parsed.stepsChartMode || 'count',
+          isDemo: Boolean(parsed.isDemo)
         };
       }
 
@@ -1283,27 +1304,16 @@
           if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && Array.isArray(parsed.participants)) {
-              state = {
-                participants: parsed.participants.map(function (p) {
-                  return Object.assign({}, p, { dailyStepsGoal: Number(p.dailyStepsGoal) || 9000 });
-                }),
-                entries: Array.isArray(parsed.entries) ? parsed.entries : [],
-                stepEntries: Array.isArray(parsed.stepEntries) ? parsed.stepEntries : [],
-                selectedParticipantIds: Array.isArray(parsed.selectedParticipantIds)
-                  ? parsed.selectedParticipantIds
-                  : parsed.participants.map(function (p) { return p.id; }),
-                activeSection: parsed.activeSection || 'weight',
-                chartMode: parsed.chartMode || 'weight',
-                stepsChartMode: parsed.stepsChartMode || 'count',
-                isDemo: Boolean(parsed.isDemo)
-              };
+              state = normalizeLoadedState(parsed);
               return;
             }
           }
         } catch (e) {
           console.error('Ошибка чтения localStorage:', e);
         }
-        state = generateDemoData();
+        // В новом браузере с подключённой таблицей начинаем с пустого состояния,
+        // чтобы демо-данные не затёрли общий дневник. Данные придут из таблицы.
+        state = cloudApiUrl ? emptyState() : generateDemoData();
       }
 
       function saveState(shouldSyncCloud) {
@@ -2226,6 +2236,7 @@
       }
 
       function deleteEntry(entryId) {
+        state.deletedIds.push(entryId);
         state.entries = state.entries.filter(function (e) { return e.id !== entryId; });
         saveState(true);
         renderAll();
@@ -2233,6 +2244,7 @@
       }
 
       function deleteStepEntry(stepId) {
+        state.deletedIds.push(stepId);
         state.stepEntries = state.stepEntries.filter(function (e) { return e.id !== stepId; });
         saveState(true);
         renderAll();
@@ -2383,6 +2395,9 @@
           msg.textContent = 'Стартовые записи Алины и Софии будут удалены, чтобы вы могли начать свой собственный дневник.';
           btn.textContent = 'Очистить';
           pendingConfirmCallback = function () {
+            state.participants.forEach(function (p) { state.deletedIds.push(p.id); });
+            state.entries.forEach(function (e) { state.deletedIds.push(e.id); });
+            state.stepEntries.forEach(function (s) { state.deletedIds.push(s.id); });
             state.participants = [];
             state.entries = [];
             state.stepEntries = [];
@@ -2399,6 +2414,9 @@
           msg.textContent = 'Профиль и все связанные записи веса и прогулок будут удалены.';
           btn.textContent = 'Удалить';
           pendingConfirmCallback = function () {
+            state.deletedIds.push(payload);
+            state.entries.forEach(function (e) { if (e.participantId === payload) state.deletedIds.push(e.id); });
+            state.stepEntries.forEach(function (s) { if (s.participantId === payload) state.deletedIds.push(s.id); });
             state.participants = state.participants.filter(function (item) { return item.id !== payload; });
             state.entries = state.entries.filter(function (e) { return e.participantId !== payload; });
             state.stepEntries = state.stepEntries.filter(function (e) { return e.participantId !== payload; });
@@ -2457,18 +2475,21 @@
           try {
             const parsed = JSON.parse(e.target.result);
             if (!parsed || !Array.isArray(parsed.participants)) throw new Error();
-            state = {
-              participants: parsed.participants.map(function (p) {
-                return Object.assign({}, p, { dailyStepsGoal: Number(p.dailyStepsGoal) || 9000 });
-              }),
-              entries: Array.isArray(parsed.entries) ? parsed.entries : [],
-              stepEntries: Array.isArray(parsed.stepEntries) ? parsed.stepEntries : [],
-              selectedParticipantIds: parsed.selectedParticipantIds || parsed.participants.map(function (p) { return p.id; }),
-              activeSection: parsed.activeSection || 'weight',
-              chartMode: parsed.chartMode || 'weight',
-              stepsChartMode: parsed.stepsChartMode || 'count',
-              isDemo: Boolean(parsed.isDemo)
-            };
+            // Данные из файла добавляются к текущим и к тем, что в таблице
+            const incoming = normalizeLoadedState(parsed);
+            const keepSelection = state.selectedParticipantIds.slice();
+            mergeRemote({
+              participants: incoming.participants,
+              entries: incoming.entries,
+              stepEntries: incoming.stepEntries,
+              deletedIds: []
+            }, false);
+            incoming.participants.forEach(function (p) {
+              if (keepSelection.indexOf(p.id) === -1) keepSelection.push(p.id);
+            });
+            state.selectedParticipantIds = keepSelection.filter(function (id) {
+              return state.participants.some(function (p) { return p.id === id; });
+            });
             saveState(true);
             renderAll();
             showToast('Дневник восстановлен из файла');
@@ -2483,7 +2504,12 @@
       function restoreDemoData() {
         const menu = document.getElementById('dataMenuDropdown');
         if (menu) menu.classList.add('hidden');
-        state = generateDemoData();
+        const demo = generateDemoData('_' + Date.now().toString(36));
+        // Добавляем демо-участниц к существующим; новые идентификаторы не пересекаются с удалёнными
+        demo.participants.forEach(function (p) { state.participants.push(p); state.selectedParticipantIds.push(p.id); });
+        demo.entries.forEach(function (e) { state.entries.push(e); });
+        demo.stepEntries.forEach(function (s) { state.stepEntries.push(s); });
+        state.isDemo = true;
         saveState(true);
         renderAll();
         showToast('Загружены данные Алины и Софии');
@@ -2553,6 +2579,13 @@
 
         if (cloudApiUrl) {
           syncFromCloud(false);
+          // Автообновление: подтягиваем изменения подруг без перезагрузки страницы
+          setInterval(function () {
+            if (!document.hidden) syncFromCloud(false);
+          }, SYNC_INTERVAL_MS);
+          document.addEventListener('visibilitychange', function () {
+            if (!document.hidden) syncFromCloud(false);
+          });
         }
       }
 
