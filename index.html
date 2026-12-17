@@ -472,12 +472,6 @@ html.dark .dark\:hover\:text-\[\#F5ECE3\]:hover{color:#F5ECE3}
     @keyframes barShine { 0% { transform: translateX(-120%); } 38%, 100% { transform: translateX(120%); } }
 
     /* Мерцающие звёздочки-украшения */
-    .twinkle { display: inline-block; animation: twinkle 3.2s ease-in-out infinite; }
-    @keyframes twinkle {
-      0%, 100% { opacity: 0.55; transform: scale(0.9) rotate(0deg); }
-      50%      { opacity: 1;    transform: scale(1.25) rotate(20deg); }
-    }
-
     /* Золотое свечение карточек при наведении */
     html.light .card-lift:hover { box-shadow: 0 18px 38px -14px rgba(176, 141, 87, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.9); }
     html.dark  .card-lift:hover { box-shadow: 0 18px 40px -14px rgba(212, 180, 117, 0.28); }
@@ -628,8 +622,8 @@ main>section:first-child{flex-direction:column;align-items:stretch}
 #tabs svg{width:25px;height:25px;color:var(--gold);fill:none;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}
 #tabs button[aria-selected=true],.fit-primary,#fitModes [aria-pressed=true]{background:linear-gradient(118deg,#b65669,#92374f);border-color:#f0c987;color:#fff9eb;box-shadow:0 0 19px var(--lit),inset 0 1px 3px #fff9d751}
 #tabs button[aria-selected=true] svg{color:inherit}
-#tabs [aria-selected=true]:after,.fit-primary.spark:after{content:'✦';position:absolute;right:12px;top:-14px;font:27px Georgia;color:#fff6d8;text-shadow:0 0 3px orange,0 0 10px #ffab2c,0 0 23px #ffc153;animation:fitShine 3.3s ease-in-out infinite}
-@keyframes fitShine{50%{opacity:.72;transform:scale(.76)}}
+
+
 .ornate-frame canvas,.bar-fill,.fit-plot-line{filter:drop-shadow(0 0 4px var(--lit))}
 #tabs button:hover,.fit-panel button:hover:not(:disabled),.lady-card.card-lift:hover,button[type=submit]:hover{box-shadow:0 0 15px var(--lit)}
 .fit-grid{display:grid;grid-template-columns: 39fr 61fr;gap:18px}
@@ -639,7 +633,7 @@ main>section:first-child{flex-direction:column;align-items:stretch}
 .fit-row{justify-content:space-between}
 .fit-buttons{gap:6px}
 .fit-panel>*+*,#section-exercise>*+*{margin-top:18px}
-.fit-panel label,.fit-muted,#fitNote,#fitConfig p,#goalLine{font:14px/1.45 Arial,sans-serif;color:var(--dust)}
+.fit-panel label,.fit-muted,#fitNote,#goalLine{font:14px/1.45 Arial,sans-serif;color:var(--dust)}
 .fit-panel label,.fit-panel input,.fit-panel select{display:block;min-width:0}
 .fit-panel label input,.fit-panel label select{width:100%;margin-top:5px}
 .fit-panel input,.fit-panel select,.fit-buttons button,.week-nav button,#fitClear,.fit-check button,#fitRows button{padding:9px 11px;font-size:15px;color:inherit;background:var(--paper);border:1px solid var(--rule);border-radius:12px;max-width:100%}
@@ -648,7 +642,7 @@ main>section:first-child{flex-direction:column;align-items:stretch}
 .fit-pair{display:grid;grid-template-columns: minmax(0,1fr) minmax(0,1.14fr);gap:10px}
 .fit-panel input[type=date]{padding-inline:6px;min-height:40px}
 #duration{display:block;text-align:center;font:italic 600 clamp(30px,3.4vw,44px)/1.1 var(--book);text-shadow:0 0 24px var(--lit)}
-#duration:before,#duration:after,.flourish{content:'✦';font:22px Georgia;color:var(--gold);margin:0 8px;text-shadow:0 0 9px #ffb642,0 0 23px #ffa631}
+
 #goalLine{text-align:center;margin-top:8px}
 #goalLine:empty,#fitNote:empty{display:none}
 #goalLine progress{display:block;margin:8px auto;height:7px;width:85%;accent-color:var(--rose)}
@@ -693,14 +687,14 @@ main>section:first-child{flex-direction:column;align-items:stretch}
 #fitCompare small,.fit-panel td small{display:block;font-size:13px;color:var(--dust)}
 #fitRows{max-height:420px}
 #fitRows thead{position:sticky;top:0;background:var(--paper)}
-#fitConfig summary{font:15px Arial;color:var(--dust)}
-#fitConfig .fit-buttons button{font-size:14px}
+
+
 .plotBox{position:relative;width:100%;height:100%;min-height:220px;touch-action:pan-y}
 .plotBox svg{width:100%;height:100%;overflow:visible;font:12px Arial;user-select:none}
 .plotTip{pointer-events:none;position:absolute;top:0;padding:9px 13px;max-width:80%;border-radius:12px;background:var(--paper);border:1px solid var(--rule);box-shadow:0 6px 16px #0002;font:14px/1.55 Arial;z-index:2}
 #fitPlot .plotBox{height:clamp(240px,28vw,330px)}
 @media(max-width:1010px){.fit-grid{grid-template-columns:1fr}.fit-panel{padding:24px}.fit-check{justify-content:space-between}header{position:relative!important}}
-@media(max-width:650px){#tabs{gap:5px}#tabs button{font-size:16px;border-radius:13px;gap:5px;flex-direction:column;padding:9px 2px}#tabs svg{width:21px;height:21px}main{padding-inline:9px!important}main>section:first-child{padding:0}.fit-panel{padding:17px 13px}.fit-panel h2{font-size:28px}.fit-pair{gap:6px}#weekTotals small{font-size:10px;letter-spacing:0}#weekTotals strong{font-size:20px}.fit-panel tr>:first-child{font-size:15px}#weekGrid td,#weekGrid th{font-size:12px}#weekGrid th:first-child{font-size:14px}.fit-key{font-size:12px;gap:9px}#weekGrid b,.fit-key b{width:20px;height:20px;font-size:14px}.fit-panel label{font-size:13px}.fit-check strong{font-size:15px}.fit-check button,.fit-buttons button{font-size:13px;padding:7px}.fit-check{flex-wrap:wrap}#weekRange{font-size:17px}#weekBest{font-size:18px}#weekBest strong{font-size:20px}.fit-panel>*+*{margin-top:14px}.fit-panel input,.fit-panel select{font-size:16px;padding:8px 5px}.fit-panel input[type=date]{max-width:100%}#fitConfig .fit-pair{grid-template-columns:1fr}#fitCompare:before,#fitRows:before{content:'Таблицу можно прокрутить вбок';display:block;font-size:12px;color:var(--dust);margin:6px 0}#fitCompare:empty:before{display:none}#toastContainer{right:0}header h1{white-space:normal!important}}
+@media(max-width:650px){#tabs{gap:5px}#tabs button{font-size:16px;border-radius:13px;gap:5px;flex-direction:column;padding:9px 2px}#tabs svg{width:21px;height:21px}main{padding-inline:9px!important}main>section:first-child{padding:0}.fit-panel{padding:17px 13px}.fit-panel h2{font-size:28px}.fit-pair{gap:6px}#weekTotals small{font-size:10px;letter-spacing:0}#weekTotals strong{font-size:20px}.fit-panel tr>:first-child{font-size:15px}#weekGrid td,#weekGrid th{font-size:12px}#weekGrid th:first-child{font-size:14px}.fit-key{font-size:12px;gap:9px}#weekGrid b,.fit-key b{width:20px;height:20px;font-size:14px}.fit-panel label{font-size:13px}.fit-check strong{font-size:15px}.fit-check button,.fit-buttons button{font-size:13px;padding:7px}.fit-check{flex-wrap:wrap}#weekRange{font-size:17px}#weekBest{font-size:18px}#weekBest strong{font-size:20px}.fit-panel>*+*{margin-top:14px}.fit-panel input,.fit-panel select{font-size:16px;padding:8px 5px}.fit-panel input[type=date]{max-width:100%}#fitCompare:before,#fitRows:before{content:'Таблицу можно прокрутить вбок';display:block;font-size:12px;color:var(--dust);margin:6px 0}#fitCompare:empty:before{display:none}#toastContainer{right:0}header h1{white-space:normal!important}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.card-reveal{opacity:1!important}}
 .range-select{font-size:14px;border:1px solid var(--rule);border-radius:12px;padding:6px 10px;background:var(--paper);color:var(--dust)}
 #goalEditor .fit-primary{width:100%;margin-top:8px;font-size:18px}
@@ -718,9 +712,51 @@ main>section:first-child{flex-direction:column;align-items:stretch}
 .plotLegend{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font:italic 14px Georgia;overflow:auto;max-height:43px}
 .plotBox:has(.plotLegend) svg{height:calc(100% - 46px)}
 .plotLegend i{margin-right:6px}
-@media(max-width:420px){.fit-panel .fit-pair{grid-template-columns:minmax(0,1fr) minmax(0,1.18fr)}#fitConfig .fit-pair{grid-template-columns:1fr}.fit-panel label{font-size:12px}.fit-check .fit-buttons{gap:4px}#fitChecks button{font-size:12px;padding:8px 6px}}
+@media(max-width:420px){.fit-panel .fit-pair{grid-template-columns:minmax(0,1fr) minmax(0,1.18fr)}.fit-panel label{font-size:12px}.fit-check .fit-buttons{gap:4px}#fitChecks button{font-size:12px;padding:8px 6px}}
 
-  </style>
+  /* Дневной и вечерний свет. Векторные лучи одинаковы на всех устройствах. */
+:root{--glint:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-22%20-22%2044%2044%22%3E%0A%3Cdefs%3E%3CradialGradient%20id%3D%22halo%22%3E%3Cstop%20stop-color%3D%22%23ffd689%22%20stop-opacity%3D%22.87%22%2F%3E%3Cstop%20offset%3D%22.25%22%20stop-color%3D%22%23ffd689%22%20stop-opacity%3D%22.4%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23bc782a%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3CradialGradient%20id%3D%22silk%22%3E%3Cstop%20stop-color%3D%22%23fffef6%22%2F%3E%3Cstop%20offset%3D%22.18%22%20stop-color%3D%22%23ffd689%22%2F%3E%3Cstop%20offset%3D%22.62%22%20stop-color%3D%22%23bc782a%22%20stop-opacity%3D%22.94%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23bc782a%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%0A%3Ccircle%20r%3D%2221%22%20fill%3D%22url%28%23halo%29%22%2F%3E%3Cpath%20fill%3D%22url%28%23silk%29%22%20d%3D%22M0%20-22%20C.63%20-.96%20.63%20-.66%2020%200%20C.63%20.66%20.63%20.96%200%2022%20C-.63%20.96%20-.63%20.66%20-20%200%20C-.63%20-.66%20-.63%20-.96%200%20-22Z%22%2F%3E%0A%3Cpath%20d%3D%22M0%20-10%20Q.57%20-.58%208%200%20Q.57%20.58%200%2010%20Q-.57%20.58%20-8%200%20Q-.57%20-.58%200%20-10Z%22%20fill%3D%22%23fffef6%22%2F%3E%3Ccircle%20r%3D%221.24%22%20fill%3D%22%23fffef5%22%2F%3E%3C%2Fsvg%3E");--silk:#b99a6740;--shine:#e6ae4a29;--lit:#e8ad542e}
+html.dark{--glint:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-22%20-22%2044%2044%22%3E%0A%3Cdefs%3E%3CradialGradient%20id%3D%22halo%22%3E%3Cstop%20stop-color%3D%22%23fff3c6%22%20stop-opacity%3D%22.87%22%2F%3E%3Cstop%20offset%3D%22.25%22%20stop-color%3D%22%23fff3c6%22%20stop-opacity%3D%22.4%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ffc671%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3CradialGradient%20id%3D%22silk%22%3E%3Cstop%20stop-color%3D%22%23fffdf1%22%2F%3E%3Cstop%20offset%3D%22.18%22%20stop-color%3D%22%23fff3c6%22%2F%3E%3Cstop%20offset%3D%22.62%22%20stop-color%3D%22%23ffc671%22%20stop-opacity%3D%22.94%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ffc671%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%0A%3Ccircle%20r%3D%2221%22%20fill%3D%22url%28%23halo%29%22%2F%3E%3Cpath%20fill%3D%22url%28%23silk%29%22%20d%3D%22M0%20-22%20C.63%20-.96%20.63%20-.66%2020%200%20C.63%20.66%20.63%20.96%200%2022%20C-.63%20.96%20-.63%20.66%20-20%200%20C-.63%20-.66%20-.63%20-.96%200%20-22Z%22%2F%3E%0A%3Cpath%20d%3D%22M0%20-10%20Q.57%20-.58%208%200%20Q.57%20.58%200%2010%20Q-.57%20.58%20-8%200%20Q-.57%20-.58%200%20-10Z%22%20fill%3D%22%23fffdf1%22%2F%3E%3Ccircle%20r%3D%221.24%22%20fill%3D%22%23fffef5%22%2F%3E%3C%2Fsvg%3E");--silk:#eac58840;--shine:#ffc66d2b;--lit:#ffbe612b}
+#tabs{gap:clamp(6px,1.3vw,16px)}
+#tabs button{border-color:var(--silk);font-weight:500;letter-spacing:.005em;box-shadow:inset 0 1px #fff4}
+#tabs button svg{stroke-width:1.16}
+#tabs button[aria-selected=true],.fit-primary,#fitModes [aria-pressed=true]{
+  background:linear-gradient(116deg,#b96674 0%,#aa4d60 49%,#984156 100%);border-color:#daa66eb0;
+  box-shadow:inset 0 1px 1px #fff6d65c,0 3px 11px #692e3f14,0 0 15px var(--shine)}
+html.dark #tabs button[aria-selected=true],html.dark .fit-primary,html.dark #fitModes [aria-pressed=true]{
+  background:linear-gradient(110deg,#994252,#792d44);border-color:#cc9c66aa}
+#tabs [aria-selected=true]::after,.fit-primary.spark::after,
+#duration::before,#duration::after,.glint,.flourish,.twinkle{
+  content:"";display:inline-block;vertical-align:middle;flex:none;pointer-events:none;
+  width:1.25rem;height:1.25rem;background:var(--glint) center / contain no-repeat;
+  animation:silkLight 5.6s ease-in-out infinite;transform-origin:center;line-height:0}
+#tabs [aria-selected=true]::after,.fit-primary.spark::after{
+  position:absolute;right:12px;top:-20px;width:40px;height:40px;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-22%20-22%2044%2044%22%3E%0A%3Cdefs%3E%3CradialGradient%20id%3D%22halo%22%3E%3Cstop%20stop-color%3D%22%23fff3c6%22%20stop-opacity%3D%22.87%22%2F%3E%3Cstop%20offset%3D%22.25%22%20stop-color%3D%22%23fff3c6%22%20stop-opacity%3D%22.4%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ffc671%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3CradialGradient%20id%3D%22silk%22%3E%3Cstop%20stop-color%3D%22%23fffdf1%22%2F%3E%3Cstop%20offset%3D%22.18%22%20stop-color%3D%22%23fff3c6%22%2F%3E%3Cstop%20offset%3D%22.62%22%20stop-color%3D%22%23ffc671%22%20stop-opacity%3D%22.94%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ffc671%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%0A%3Ccircle%20r%3D%2221%22%20fill%3D%22url%28%23halo%29%22%2F%3E%3Cpath%20fill%3D%22url%28%23silk%29%22%20d%3D%22M0%20-22%20C.63%20-.96%20.63%20-.66%2020%200%20C.63%20.66%20.63%20.96%200%2022%20C-.63%20.96%20-.63%20.66%20-20%200%20C-.63%20-.66%20-.63%20-.96%200%20-22Z%22%2F%3E%0A%3Cpath%20d%3D%22M0%20-10%20Q.57%20-.58%208%200%20Q.57%20.58%200%2010%20Q-.57%20.58%20-8%200%20Q-.57%20-.58%200%20-10Z%22%20fill%3D%22%23fffdf1%22%2F%3E%3Ccircle%20r%3D%221.24%22%20fill%3D%22%23fffef5%22%2F%3E%3C%2Fsvg%3E")}
+#tabs [aria-selected=true]::before,.fit-primary.spark::before{
+  content:"";position:absolute;right:10px;top:-1px;height:1px;width:min(30%,92px);
+  background:linear-gradient(90deg,transparent,#ffeac19c 58%,#fff7decc 75%,transparent);pointer-events:none}
+#duration::before,#duration::after{margin:0 7px;width:.85em;height:.85em;vertical-align:-.08em}
+#duration::before,.flourish{animation-delay:-2.6s}
+#duration{font-weight:500;text-shadow:0 1px 13px var(--shine)}
+.twinkle{width:19px;height:19px;animation-delay:-1.5s}
+.glint{width:18px;height:18px;vertical-align:-4px}
+.flourish{width:32px;height:32px}
+#fitForm:before{display:none}
+.fit-panel h2, .lady-card h2,header h1,#weekTotals strong,#weekBest strong{font-weight:500!important;letter-spacing:.006em}
+html.light .lady-card,html.dark .lady-card{border-color:var(--silk);box-shadow:0 6px 24px -14px #67312827,inset 0 1px 0 #ffedca21}
+html.dark .lady-card.ornate-frame::after,html.light .lady-card.ornate-frame::after{border-color:var(--silk)}
+.fit-panel td,.fit-panel th,.fit-check,#weekTotals div+div{border-color:var(--silk)}
+.fit-key b,#weekGrid b,.fit-check button[aria-pressed=true],.fit-dots b{box-shadow:none}
+.fit-dot{box-shadow:0 0 5px color-mix(in srgb,var(--ink) 35%,transparent)}
+.fit-plot-line{filter:drop-shadow(0 0 3px var(--shine))}
+.plotBox .light-point{pointer-events:none;animation:silkLight 5s ease-in-out infinite}
+@keyframes silkLight{0%,100%{opacity:.72}47%{opacity:1}68%{opacity:.91}}
+#fitCloudStatus{text-align:center;font:13px/1.5 Arial,sans-serif;color:var(--dust);margin:10px 0}
+#fitCloudStatus:empty{display:none}
+@media(max-width:650px){#tabs [aria-selected=true]::after{width:30px;height:30px;top:-15px;right:3px}#duration::before,#duration::after{margin:0 4px}}
+@media(prefers-reduced-motion:reduce){.glint,.light-point,.twinkle,.flourish,#tabs [aria-selected=true]::after,.fit-primary.spark::after,#duration::before,#duration::after{animation:none!important;opacity:.92}}
+
+</style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-[#B85D6F]/20">
 
@@ -754,7 +790,7 @@ main>section:first-child{flex-direction:column;align-items:stretch}
             <h1 class="font-serif italic text-lg sm:text-xl font-bold tracking-wide text-[#2C221E] dark:text-[#F5ECE3] leading-tight truncate">
               Наш путь к лучшей версии себя
             </h1>
-            <span class="twinkle text-[#B08D57] dark:text-[#D4B475] text-xs shrink-0">❖</span>
+            <span class="twinkle text-[#B08D57] dark:text-[#D4B475] text-xs shrink-0"></span>
           </div>
           <p class="font-editorial italic text-xs text-[#2C221E]/70 dark:text-[#F5ECE3]/65 leading-tight mt-0.5 truncate">
             Вместе легче и веселее идти к цели.
@@ -911,7 +947,7 @@ main>section:first-child{flex-direction:column;align-items:stretch}
               <div>
                 <div class="flex items-center gap-2">
                   <h2 class="font-serif italic text-2xl sm:text-[28px] font-semibold text-[#2C221E] dark:text-[#F5ECE3] leading-none">График грации и веса</h2>
-                  <span class="twinkle text-[#B08D57] dark:text-[#D4B475] text-xs">✦</span>
+                  <span class="twinkle text-[#B08D57] dark:text-[#D4B475] text-xs"></span>
                 </div>
                 <p id="chartSubtitle" class="font-editorial italic text-xs text-[#2C221E]/65 dark:text-[#F5ECE3]/65 mt-1">Абсолютный вес в килограммах</p>
               </div>
@@ -1004,7 +1040,7 @@ main>section:first-child{flex-direction:column;align-items:stretch}
           </div>
 
           <div class="filigree-divider mt-5 pt-1">
-            <span class="font-editorial italic text-[11px] text-[#B08D57] dark:text-[#D4B475]">❖</span>
+            <span class="glint" aria-hidden="true"></span>
           </div>
         </div>
       </section>
@@ -1085,7 +1121,7 @@ main>section:first-child{flex-direction:column;align-items:stretch}
               <div>
                 <div class="flex items-center gap-2">
                   <h2 class="font-serif italic text-2xl sm:text-[28px] font-semibold text-[#2C221E] dark:text-[#F5ECE3] leading-none">Сравнение прогулок и шагов</h2>
-                  <span class="twinkle text-[#B08D57] dark:text-[#D4B475] text-xs">✦</span>
+                  <span class="twinkle text-[#B08D57] dark:text-[#D4B475] text-xs"></span>
                 </div>
                 <p id="stepsChartSubtitle" class="font-editorial italic text-xs text-[#2C221E]/65 dark:text-[#F5ECE3]/65 mt-1">Количество пройденных шагов по дням</p>
               </div>
@@ -1182,7 +1218,7 @@ main>section:first-child{flex-direction:column;align-items:stretch}
           </div>
 
           <div class="filigree-divider mt-5 pt-1">
-            <span class="font-editorial italic text-[11px] text-[#B08D57] dark:text-[#D4B475]">❖</span>
+            <span class="glint" aria-hidden="true"></span>
           </div>
         </div>
       </section>
@@ -1233,7 +1269,7 @@ main>section:first-child{flex-direction:column;align-items:stretch}
 <section id="section-exercise" class="hidden animate-in">
   <div class="fit-grid">
     <form class="lady-card fit-panel" id="fitForm">
-      <div class="fit-row"><h2>Запись за день</h2><span class="flourish" aria-hidden="true">✧</span></div>
+      <div class="fit-row"><h2>Запись за день</h2><span class="flourish" aria-hidden="true"></span></div>
       <div class="fit-pair">
         <label>Участница<select id="fitWho" required></select></label>
         <label>Дата<input id="fitDate" type="date" required></label>
@@ -1277,13 +1313,7 @@ main>section:first-child{flex-direction:column;align-items:stretch}
     <p class="fit-muted">Регулярность – доля выполнений среди дней с отметкой. Серия – число дней подряд с выполненным упражнением к концу периода. Дни без записи не входят в процент и прерывают серию.</p>
     <details id="fitHistory"><summary>Журнал упражнений</summary><div id="fitRows"></div></details>
   </section>
-  <details id="fitConfig" class="lady-card fit-panel">
-    <summary id="fitCloudStatus">Упражнения сохраняются в браузере и в архиве JSON</summary>
-    <p>Для сравнения на одном устройстве достаточно местных записей. Для разных устройств используйте отдельный скрипт Exercises.gs. Сначала загрузите общие профили из основной таблицы. На каждом устройстве укажите одинаковый адрес и ключ.</p>
-    <div class="fit-pair"><label>URL веб-приложения для упражнений<input type="url" id="fitApi" placeholder="https://script.google.com/macros/s/…/exec"></label><label>Ключ группы<input type="password" autocomplete="off" id="fitKey"></label></div>
-    <div class="fit-buttons"><button id="fitConnect">Подключить и объединить</button><button id="fitRefresh">Обновить</button><button id="fitDisconnect">Отключить упражнения</button></div>
-    <p id="fitCloudMessage" role="status"></p>
-  </details>
+  <p id="fitCloudStatus" role="status"></p>
 </section>
 </main>
 
@@ -1301,7 +1331,7 @@ main>section:first-child{flex-direction:column;align-items:stretch}
       </div>
 
       <p class="font-editorial text-xs sm:text-sm text-[#2C221E]/75 dark:text-[#F5ECE3]/75 leading-relaxed mb-4">
-        Ваш скрипт Google Apps Script уже подключён по умолчанию. Эта таблица используется для профилей, веса и шагов. Синхронизация упражнений подключается отдельно на вкладке «Упражнения». Страница обновляется сама каждые 30 секунд.
+        Ваш скрипт Google Apps Script уже подключён по умолчанию. Все разделы дневника используют один адрес. Состояние отправки упражнений видно внизу вкладки «Упражнения». Страница обновляется сама каждые 30 секунд.
       </p>
 
       <div class="space-y-4">
@@ -1969,6 +1999,7 @@ main>section:first-child{flex-direction:column;align-items:stretch}
       }
 
       async function syncFromCloud(showNotification) {
+        syncFit();
         if (!cloudApiUrl) return;
         updateCloudStatusUI('syncing');
         try {
@@ -2066,6 +2097,7 @@ main>section:first-child{flex-direction:column;align-items:stretch}
         try { localStorage.setItem(API_URL_KEY, cloudApiUrl); } catch (e) {}
         closeCloudModal();
         await pushToCloud(true);
+        syncFit();
       }
 
       async function resetToDefaultCloudUrl() {
@@ -2080,6 +2112,7 @@ main>section:first-child{flex-direction:column;align-items:stretch}
         cloudApiUrl = '';
         try { localStorage.setItem(API_URL_KEY, ''); } catch (e) {}
         updateCloudStatusUI('local');
+        syncFit();
         closeCloudModal();
         showToast('Переключено в локальный режим');
       }
@@ -2406,7 +2439,7 @@ main>section:first-child{flex-direction:column;align-items:stretch}
                   '<div>' +
                     '<div class="flex items-center gap-2">' +
                       '<h3 class="font-serif italic font-bold text-[#2C221E] dark:text-[#F5ECE3] text-2xl sm:text-[26px] leading-none">' + escapeHtml(p.name) + '</h3>' +
-                      (stats.clampedProgress >= 100 ? '<span class="text-xs text-[#B08D57]" title="Цель достигнута">✦</span>' : '') +
+                      (stats.clampedProgress >= 100 ? '<span class="glint" title="Цель достигнута"></span>' : '') +
                     '</div>' +
                     '<p class="font-editorial italic text-xs text-[#2C221E]/60 dark:text-[#F5ECE3]/60 mt-1">' +
                       (stats.lastDate ? 'Замер от ' + formatDateRu(stats.lastDate) : 'Ожидается первый замер') +
@@ -2949,7 +2982,7 @@ main>section:first-child{flex-direction:column;align-items:stretch}
             '<td class="py-3.5 px-4 whitespace-nowrap"><span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ' +
               (achieved
                 ? 'bg-[#688870]/15 text-[#45674D] dark:text-[#98C1A0] border border-[#688870]/30'
-                : 'border border-[#E5D7C3] text-[#2C221E]/75 dark:text-[#F5ECE3]/75') + '">' + pct + '% ' + (achieved ? '✦' : '') + '</span></td>' +
+                : 'border border-[#E5D7C3] text-[#2C221E]/75 dark:text-[#F5ECE3]/75') + '">' + pct + '% ' + (achieved ? '<i class="glint" aria-label="Цель достигнута"></i>' : '') + '</span></td>' +
             '<td class="py-3.5 px-4 font-editorial italic text-[#2C221E]/65 dark:text-[#F5ECE3]/65 text-xs hidden md:table-cell max-w-xs truncate">' + (entry.note ? escapeHtml(entry.note) : '<span class="opacity-40">—</span>') + '</td>' +
             '<td class="py-3.5 px-4 sm:px-6 text-right whitespace-nowrap"><button type="button" onclick="window.deleteStepEntry(\'' + entry.id + '\')" class="px-2.5 py-1 rounded-full text-xs text-[#2C221E]/45 dark:text-[#F5ECE3]/45 hover:text-[#B85D6F] transition cursor-pointer" title="Удалить запись">✕</button></td>' +
           '</tr>';
@@ -3549,6 +3582,7 @@ main>section:first-child{flex-direction:column;align-items:stretch}
         state.exercises=cleanFit([...prev,...records]);
         try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state))}
         catch(e){state.exercises=prev;showToast('Не удалось сохранить. Проверьте доступ к памяти браузера.','error');return false}
+        $('fitCloudStatus').textContent=cloudApiUrl?'Сохранено в браузере · ожидается подтверждение таблицы':'Сохранено в браузере';
         syncFit();return true;
       }
       function newRow(participantId,date,values){
@@ -3596,7 +3630,7 @@ main>section:first-child{flex-direction:column;align-items:stretch}
         $('weekNext').disabled=weekEnd>=today();
         $('weekTotals').innerHTML=[['Планка',timeLabel(total)],['Растяжка',count('stretch')],['Пресс',count('abs')]].map(([name,val])=>`<div><small>${name}</small><strong>${val}</strong></div>`).join('');
         $('weekGrid').innerHTML=`<table aria-label="Упражнения по дням"><thead><tr><th>День</th>${days.map(d=>`<th><button data-day="${d}" aria-label="${formatDateRu(d)}" class="${d===$('fitDate').value?'marked':''}">${Number(d.slice(-2))}</button></th>`).join('')}</tr></thead><tbody>${Object.entries({seconds:'Планка',...checkNames}).map(([k,title])=>`<tr><th>${title}</th>${week.map(r=>`<td>${k==='seconds'?timeLabel(r.seconds,true):flag(r[k],formatShortDateRu(r.date))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-        $('weekBest').innerHTML=`<div class="fit-row"><span>✧ &nbsp;Лучшая планка за неделю</span><strong>${timeLabel(maxTime(week))}</strong></div>`;
+        $('weekBest').innerHTML=`<div class="fit-row"><span><i class="glint" aria-hidden="true"></i> Лучшая планка за неделю</span><strong>${timeLabel(maxTime(week))}</strong></div>`;
       }
       function renderFit(){
         if(state.activeSection!=='exercise')return;
@@ -3712,7 +3746,7 @@ main>section:first-child{flex-direction:column;align-items:stretch}
               }else{
                 path+=(pen?' L':'M')+xx+' '+yy;pen=true;
                 dots+=`<circle cx="${xx}" cy="${yy}" r="${rad}" fill="${ink}" stroke="var(--paper)" stroke-width="1.3"/>`;
-                latest=`<text x="${xx}" y="${yy+6}" font-size="19" text-anchor="middle" fill="var(--gold)" style="filter:drop-shadow(0 0 4px #f8bb58)">✦</text>`;
+                latest=`<g transform="translate(${xx} ${yy})" aria-hidden="true"><g class="light-point"><path fill="currentColor" style="color:var(--gold);filter:drop-shadow(0 0 2.3px #ffd08c)" d="M0-13Q.38-.58 12 0Q.38.58 0 13Q-.38.58-12 0Q-.38-.58 0-13"/><path d="M0-9Q.42-.44 8 0Q.42.44 0 9Q-.42.44-8 0Q-.42-.44 0-9" fill="#fffbe7"/></g></g>`;
               }
             });
             if(path)out+=`<path class="fit-plot-line" d="${path}" fill="none" stroke="${ink}" stroke-width="${s.borderWidth||2.9}" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="${(s.borderDash||[]).join(' ')||'none'}"/>`;
@@ -3804,61 +3838,60 @@ main>section:first-child{flex-direction:column;align-items:stretch}
         if(!state.exercises)state.exercises=[];
         setupFitCloud();
       }
-      // Отдельная синхронизация не меняет протокол таблицы веса и шагов.
-      const FIT_CONFIG='myfairlady_exercise_sync_v1';
-      let configFit=null, fitPending=false, syncingFit=false;
+      // Те же адрес и развёртывание, что у веса и шагов. Отдельных настроек нет.
+      let fitBusy=false,fitAgain=false;
       function setupFitCloud(){
-        try{configFit=JSON.parse(localStorage.getItem(FIT_CONFIG))}catch{}
-        $('fitConnect').onclick=async()=>{
-          const url=$('fitApi').value.trim(),key=$('fitKey').value.trim();
-          if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)||url===cloudApiUrl||url===DEFAULT_API_URL||key.length<24){
-            $('fitCloudMessage').textContent='Укажите отдельный адрес /exec для упражнений и ключ из setupExercises.';return;
-          }
-          const candidate={url,key};
-          try{
-            $('fitConnect').disabled=true;
-            await callFit(candidate,[]);
-            localStorage.setItem(FIT_CONFIG,JSON.stringify(candidate));configFit=candidate;
-            syncFit();
-          }catch(err){$('fitCloudMessage').textContent='Не удалось подключиться. Проверьте URL, ключ и права доступа.'}
-          finally{$('fitConnect').disabled=false}
-        };
-        $('fitDisconnect').onclick=()=>{
-          configFit=null;localStorage.removeItem(FIT_CONFIG);$('fitKey').value='';$('fitApi').value='';
-          $('fitCloudStatus').textContent='Упражнения сохраняются в браузере и в архиве JSON';
-          $('fitCloudMessage').textContent='Синхронизация упражнений отключена.';
-        };
-        $('fitRefresh').onclick=()=>configFit?syncFit():$('fitCloudMessage').textContent='Сначала подключите таблицу упражнений.';
-        if(configFit){$('fitApi').value=configFit.url;$('fitKey').value=configFit.key;syncFit()}
-        setInterval(()=>{if(!document.hidden)syncFit()},30000);
-        window.addEventListener('online',syncFit);
+        window.addEventListener('online',()=>syncFromCloud(false));
+        if(!cloudApiUrl)$('fitCloudStatus').textContent='Локальный режим · записи хранятся в этом браузере';
       }
-      async function callFit(cfg,rows){
-        const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),25000);
+      const fitTag='journal-movement-2';
+      async function exchangeFit(url,changes){
+        const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),22000);
         try{
-          const res=await fetch(cfg.url,{method:'POST',signal:controller.signal,body:JSON.stringify({protocol:'fitness1',key:cfg.key,rows})});
-          const data=await res.json();
-          if(!res.ok||!data.ok||data.protocol!=='fitness1'||!Array.isArray(data.rows))throw Error('sync');
-          return data.rows;
+          const target=url+(url.includes('?')?'&':'?')+'diary=movement2&t='+Date.now();
+          const options={signal:abort.signal,redirect:'follow',cache:'no-store'};
+          if(changes)Object.assign(options,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({protocol:fitTag,rows:changes})});
+          const result=await fetch(target,options);
+          if(!result.ok)throw Error('request');
+          const data=await result.json();
+          if(data.protocol!==fitTag)throw Error('legacy');
+          if(!data.ok||!Array.isArray(data.rows))throw Error('format');
+          return cleanFit(data.rows);
         }finally{clearTimeout(timer)}
       }
-      async function syncFit(){
-        if(!configFit)return;
-        if(syncingFit){fitPending=true;return}
-        syncingFit=true;const cfg=configFit;
-        $('fitCloudStatus').textContent='Упражнения · синхронизация…';
-        try{
-          const rows=await callFit(cfg,state.exercises||[]);
-          if(cfg!==configFit)return;
-          const prev=JSON.stringify(state.exercises);
-          state.exercises=cleanFit([...(state.exercises||[]),...rows]);
-          if(prev!==JSON.stringify(state.exercises)){localStorage.setItem(STORAGE_KEY,JSON.stringify(state));renderFit()}
-          $('fitCloudStatus').textContent='Упражнения · синхронизировано в '+new Date().toLocaleTimeString('ru-RU');
-          $('fitCloudMessage').textContent='Обновление каждые 30 секунд. При совпадении даты и участницы остаётся последняя версия записи.';
-        }catch(e){
-          if(cfg===configFit){$('fitCloudStatus').textContent='Упражнения · синхронизация не подтверждена';$('fitCloudMessage').textContent='Проверьте сеть, ключ и доступ к таблице. Повторим попытку автоматически.'}
-        }finally{syncingFit=false;if(fitPending){fitPending=false;syncFit()}}
+      function fitDelta(local,cloud){
+        const known=new Map(cloud.map(r=>[recordKey(r),r.updated]));
+        return local.filter(r=>!known.has(recordKey(r))||known.get(recordKey(r))<r.updated);
       }
+      async function syncFit(){
+        const note=$('fitCloudStatus'),url=cloudApiUrl;
+        if(!url){note.textContent='Локальный режим · записи хранятся в этом браузере';return}
+        if(fitBusy){fitAgain=true;return}
+        fitBusy=true;
+        try{
+          // Старый doPost может заменять весь дневник. Ему нельзя отправлять данные упражнений.
+          let remote=await exchangeFit(url);
+          if(url!==cloudApiUrl)return;
+          const send=fitDelta(state.exercises||[],remote);
+          if(send.length){
+            note.textContent='Упражнения · отправляем изменения…';
+            remote=await exchangeFit(url,send);
+            if(url!==cloudApiUrl)return;
+            if(fitDelta(send,remote).length)throw Error('incomplete');
+          }
+          const before=JSON.stringify(state.exercises);
+          state.exercises=cleanFit([...(state.exercises||[]),...remote]);
+          if(before!==JSON.stringify(state.exercises)){
+            localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+            renderFit();
+          }
+          note.textContent=fitAgain?'Упражнения · отправляем изменения…':'Упражнения · синхронизировано в '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+        }catch(e){
+          if(url!==cloudApiUrl)return;
+          note.textContent=e.message==='legacy'?'Упражнения пока сохраняются в браузере. Таблица ещё не поддерживает упражнения.':'Синхронизация упражнений не подтверждена. Повторим автоматически.';
+        }finally{fitBusy=false;if(fitAgain){fitAgain=false;syncFit()}}
+      }
+
       function removeFit(ids){
         const now=Date.now();
         state.exercises=(state.exercises||[]).map(r=>ids.includes(r.participantId)?{participantId:r.participantId,date:r.date,removed:true,updated:Math.max(now,r.updated+1)}:r);
