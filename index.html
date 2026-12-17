@@ -1286,6 +1286,7 @@ html.dark .lady-card.ornate-frame::after,html.light .lady-card.ornate-frame::aft
       <div id="goalEditor" hidden><label><span id="futureStart"></span><input type="text" inputmode="numeric" id="futureGoal"></label><button type="button" class="fit-primary" id="setGoal">Задать цель</button></div>
       <details id="goalHistory" hidden><summary>История целей</summary><div id="goalList"></div></details>
       <div id="fitNote" role="status"></div>
+      <p id="fitCloudStatus" role="status"></p>
     </form>
     <div class="lady-card ornate-frame fit-panel">
       <div class="fit-row"><h2>Моя неделя</h2><span id="weekRange"></span></div>
@@ -1313,7 +1314,7 @@ html.dark .lady-card.ornate-frame::after,html.light .lady-card.ornate-frame::aft
     <p class="fit-muted">Регулярность – доля выполнений среди дней с отметкой. Серия – число дней подряд с выполненным упражнением к концу периода. Дни без записи не входят в процент и прерывают серию.</p>
     <details id="fitHistory"><summary>Журнал упражнений</summary><div id="fitRows"></div></details>
   </section>
-  <p id="fitCloudStatus" role="status"></p>
+
 </section>
 </main>
 
@@ -1585,7 +1586,7 @@ html.dark .lady-card.ornate-frame::after,html.light .lady-card.ornate-frame::aft
       const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       function dataSig() {
-        return JSON.stringify([state.participants, state.entries, state.stepEntries]);
+        return JSON.stringify([state.participants, state.entries, state.stepEntries, state.exercises]);
       }
 
       function chartAnim(isIntro) {
@@ -1868,13 +1869,13 @@ html.dark .lady-card.ornate-frame::after,html.light .lady-card.ornate-frame::aft
 
         if (status === 'syncing') {
           dot.className = 'w-2 h-2 rounded-full bg-[#D4B475] animate-pulse shrink-0';
-          text.textContent = 'Сохранение...';
+          text.textContent = 'Синхронизация…';
         } else if (status === 'synced') {
           dot.className = 'w-2 h-2 rounded-full bg-[#688870] shrink-0';
-          text.textContent = 'Вес и шаги · в облаке';
+          text.textContent = 'Синхронизировано';
         } else if (status === 'error') {
           dot.className = 'w-2 h-2 rounded-full bg-[#B85D6F] shrink-0';
-          text.textContent = 'Ошибка сети';
+          text.textContent = 'Нет подтверждения';
         } else {
           dot.className = 'w-2 h-2 rounded-full bg-[#688870] shrink-0';
           text.textContent = 'Google Таблица';
@@ -1909,6 +1910,7 @@ html.dark .lady-card.ornate-frame::after,html.light .lady-card.ornate-frame::aft
           participants: state.participants,
           entries: mappedEntries,
           stepEntries: mappedSteps,
+          exercises: cleanFit(state.exercises),
           deletedIds: state.deletedIds,
           isDemo: state.isDemo,
           updatedAt: new Date().toISOString()
@@ -1923,13 +1925,16 @@ html.dark .lady-card.ornate-frame::after,html.light .lady-card.ornate-frame::aft
 
       async function fetchCloud() {
         const sep = cloudApiUrl.indexOf('?') !== -1 ? '&' : '?';
-        const res = await fetch(cloudApiUrl + sep + 't=' + Date.now(), { redirect: 'follow' });
+        const stop=new AbortController(), timer=setTimeout(()=>stop.abort(),25000);
+        try {
+        const res = await fetch(cloudApiUrl + sep + 't=' + Date.now(), { redirect: 'follow',cache:'no-store',signal:stop.signal });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         try {
           return JSON.parse(await res.text());
         } catch (e) {
           throw new Error('Скрипт вернул не JSON: проверьте доступ «Все» в развертывании');
         }
+        }finally{clearTimeout(timer)}
       }
 
       // Слияние данных из таблицы с локальными: ничего не затираем, удаления учитываем.
@@ -1998,68 +2003,101 @@ html.dark .lady-card.ornate-frame::after,html.light .lady-card.ornate-frame::aft
         }
       }
 
-      async function syncFromCloud(showNotification) {
-        syncFit();
-        if (!cloudApiUrl) return;
+      // Общая очередь. Запись упражнений меняет только поле exercises в свежей копии дневника.
+      let cloudQueue=Promise.resolve(), syncRevision=0, rejectedAt=0;
+      const localHint='Локальный режим · записи хранятся в этом браузере';
+      function setupFitCloud(){
+        window.addEventListener('online',()=>syncFromCloud(false));
+        if(!cloudApiUrl)$('fitCloudStatus').textContent=localHint;
+      }
+      function mergeFitCloud(remote) {
+        if (remote.exercises!=null && !Array.isArray(remote.exercises)) throw Error('Неизвестный формат упражнений');
+        const fromServer=cleanFit(remote.exercises);
+        if (remote.exercises && fromServer.length!==remote.exercises.length) throw Error('Нужно проверить записи упражнений в таблице');
+        state.exercises=cleanFit([...(state.exercises||[]),...fromServer]);
+        return fromServer;
+      }
+      function unsent(rows,other){
+        const known=new Map(other.map(r=>[recordKey(r),r]));
+        return rows.some(r=>{
+          const v=known.get(recordKey(r));
+          return !v || v.updated<r.updated || (v.updated===r.updated && (v.seconds!==r.seconds||v.stretch!==r.stretch||v.abs!==r.abs||v.removed!==r.removed));
+        });
+      }
+      function syncFromCloud(show=false){return enqueueCloud('pull',show)}
+      function pushToCloud(show=false){return enqueueCloud('diary',show)}
+      function syncFit(){return enqueueCloud('exercise',false)}
+      function enqueueCloud(mode,show){
+        const url=cloudApiUrl;
+        if(!url){$('fitCloudStatus').textContent=localHint;return Promise.resolve()}
+        if(mode!=='pull')syncRevision++;
+        cloudQueue=cloudQueue.then(()=>syncJournal(url,mode,show)).catch(err=>console.error('Ошибка обмена',err));
+        return cloudQueue;
+      }
+      async function syncJournal(url,mode,show){
+        if(url!==cloudApiUrl)return;
+        const note=$('fitCloudStatus'),rev=syncRevision,before=dataSig();
+        let full=mode==='diary';
         updateCloudStatusUI('syncing');
-        try {
-          const remote = await fetchCloud();
-          if (remote.empty === true) {
-            updateCloudStatusUI('local');
-            if(showNotification)showToast('Таблица пуста. Локальные данные сохранены.');
-            return;
+        try{
+          const remote=await fetchCloud();
+          if(url!==cloudApiUrl||(!full&&rev!==syncRevision))return;
+          if(!remote||remote.ok===false||(!remote.empty&&(!Array.isArray(remote.participants||remote.users)||!Array.isArray(remote.entries)||!Array.isArray(remote.stepEntries))))throw Error('Неполный ответ таблицы');
+          const fromServer=mergeFitCloud(remote);
+          if(!remote.empty)mergeRemote(remote,full);
+          // Не переносим автоматически локальные записи в другую группу.
+          if(!full && state.exercises.some(r=>!r.removed&&!state.participants.some(p=>p.id===r.participantId)&&!fromServer.some(t=>t.participantId===r.participantId)))throw Error('Сначала восстановите профили участниц из архива.');
+          const send=cleanFit(state.exercises);
+          const missing=unsent(send,fromServer);
+          if(!full && missing && !remote.empty){
+            const known=new Set((remote.participants||remote.users).map(p=>p.id));
+            if(send.some(r=>!r.removed&&!known.has(r.participantId)&&!fromServer.some(t=>t.participantId===r.participantId)))throw Error('В таблице пока нет нужного профиля. Упражнения сохранены в браузере.');
           }
-          if(!Array.isArray(remote.participants||remote.users))throw Error('Неверный формат таблицы');
-
-          const sigBefore = dataSig();
-          mergeRemote(remote, false);
-          persistLocal();
-          if (dataSig() !== sigBefore) renderAll();
+          if(remote.empty&&!full){
+            note.textContent='Таблица пуста. Локальная копия сохранена.';
+            updateCloudStatusUI('local');return;
+          }
+          if(missing&&mode==='pull'&&!show&&Date.now()-rejectedAt<300000)throw Error('Скрипт не вернул упражнения. Записи есть в браузере.');
+          if(full||missing){
+            const payload=full?{...remote,...buildCloudPayload()}:{...remote,exercises:send,updatedAt:new Date().toISOString()};
+            delete payload.empty;
+            if(!payload.exercises.length&&!Object.prototype.hasOwnProperty.call(remote,'exercises'))delete payload.exercises;
+            const body=JSON.stringify(payload);
+            if(body.length>49500)throw Error('Дневник почти заполнил ячейку. Сохраните архив JSON.');
+            if(missing)note.textContent='Упражнения · сохраняем в таблице…';
+            const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),26000);
+            try{
+              const res=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},redirect:'follow',body,signal:controller.signal});
+              if(!res.ok)throw Error('HTTP '+res.status);
+              let reply;
+              try{reply=JSON.parse(await res.text())}catch{}
+              if(reply?.ok===false)throw Error(reply.error||'Запись отклонена');
+            } finally {clearTimeout(timeout)}
+            if(url!==cloudApiUrl)return;
+            // Успешный HTTP-ответ не доказывает, что старый скрипт сохранил новое поле.
+            if(send.length){
+              const check=await fetchCloud();
+              if(url!==cloudApiUrl)return;
+              const confirmed=mergeFitCloud(check);
+              if(check.empty||unsent(send,confirmed)){
+                rejectedAt=Date.now();
+                throw Error('Таблица не подтвердила упражнения. Записи сохранены в браузере.');
+              }
+              rejectedAt=0;
+            }
+          }
+          if(rev!==syncRevision)return;
           updateCloudStatusUI('synced');
-          if (showNotification) showToast('Данные обновлены из Google Таблицы');
-        } catch (err) {
-          console.error('Ошибка синхронизации (GET):', err);
+          note.textContent=send.length?'Упражнения · подтверждено таблицей в '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}):'';
+          if(show)showToast('Дневник синхронизирован');
+        }catch(err){
+          if(url!==cloudApiUrl)return;
           updateCloudStatusUI('error');
-          if (showNotification) showToast('Не удалось загрузить данные: ' + err.message, 'error');
-        }
-      }
-
-      // Отправки идут по очереди, чтобы быстрые подряд изменения не перезатирали друг друга
-      let pushChain = Promise.resolve();
-      function pushToCloud(showNotification) {
-        pushChain = pushChain.then(function () { return doPush(showNotification); });
-        return pushChain;
-      }
-
-      async function doPush(showNotification) {
-        if (!cloudApiUrl) return;
-        updateCloudStatusUI('syncing');
-        try {
-          const sigBefore = dataSig();
-          const remote = await fetchCloud();
-          if (!remote || (!remote.empty&&!Array.isArray(remote.participants||remote.users)))throw Error('Неверный формат таблицы');
-          if (!remote.empty) mergeRemote(remote, true);
-
-          const res = await fetch(cloudApiUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            redirect: 'follow',
-            body: JSON.stringify(buildCloudPayload())
-          });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-
-          let reply = null;
-          try { reply = JSON.parse(await res.text()); } catch (e) {}
-          if (reply && reply.ok === false) throw new Error(reply.error || 'скрипт вернул ошибку');
-
-          persistLocal();
-          if (dataSig() !== sigBefore) renderAll();
-          updateCloudStatusUI('synced');
-          if (showNotification) showToast('Сохранено в Google Таблицу');
-        } catch (err) {
-          console.error('Ошибка синхронизации (POST):', err);
-          updateCloudStatusUI('error');
-          if (showNotification) showToast('Ошибка отправки: ' + err.message, 'error');
+          const msg=err.name==='AbortError'||err.name==='TypeError'?'Нет связи с таблицей. Повторим автоматически.':err.message;
+          if(state.exercises?.length)note.textContent=msg;
+          if(show||mode==='exercise')showToast(msg,'error');
+        }finally{
+          if(url===cloudApiUrl){persistLocal();if(before!==dataSig())renderAll()}
         }
       }
 
@@ -2097,7 +2135,6 @@ html.dark .lady-card.ornate-frame::after,html.light .lady-card.ornate-frame::aft
         try { localStorage.setItem(API_URL_KEY, cloudApiUrl); } catch (e) {}
         closeCloudModal();
         await pushToCloud(true);
-        syncFit();
       }
 
       async function resetToDefaultCloudUrl() {
@@ -2651,7 +2688,7 @@ html.dark .lady-card.ornate-frame::after,html.light .lady-card.ornate-frame::aft
             return w;
           });
 
-          const lineAlpha = isDecreasing ? 1.0 : 0.38;
+          const lineAlpha = isDecreasing ? 1.0 : 0.8;
           const fillStartAlpha = isDecreasing ? (isDark ? 0.30 : 0.25) : 0.05;
 
           const gradient = ctx.createLinearGradient(0, 0, 0, 380);
@@ -2806,7 +2843,7 @@ html.dark .lady-card.ornate-frame::after,html.light .lady-card.ornate-frame::aft
           const bgColors = sortedDates.map(function (date) {
             if (!stepMap.has(date)) return hexToRgba(p.color, 0.4);
             const s = stepMap.get(date);
-            return hexToRgba(p.color, s >= goal ? 0.92 : 0.48);
+            return hexToRgba(p.color, s >= goal ? 0.92 : 0.64);
           });
 
           return {
@@ -3420,7 +3457,7 @@ html.dark .lady-card.ornate-frame::after,html.light .lady-card.ornate-frame::aft
             });
             saveState(true);
             renderAll();
-            syncFit();showToast('Дневник восстановлен из файла');
+            showToast('Дневник восстановлен из файла');
           } catch (err) {
             showToast('Не удалось прочитать JSON-файл', 'error');
           }
@@ -3714,6 +3751,11 @@ html.dark .lady-card.ornate-frame::after,html.light .lady-card.ornate-frame::aft
         if(low<0||span&&!bars)low-=margin;
         if(high>0||span&&!bars)high+=margin;
         if(high===low)high++;
+        if(bars){
+          const raw=high/4,scale=Math.pow(10,Math.floor(Math.log10(raw)));
+          const nice=[1,1.25,1.5,2,2.5,3,4,5,6,8,10].find(v=>v*scale>=raw)||10;
+          high=4*Math.max(1,Math.ceil(nice*scale));
+        }
         if(!span&&plotMode==='time'){
           const step=[1,2,5,10,15,20,30,45,60,90,120,180,240,300,600,900,1800,3600,7200,14400,21600].find(v=>v*4>=high);
           high=step?step*4:86400;
@@ -3838,64 +3880,9 @@ html.dark .lady-card.ornate-frame::after,html.light .lady-card.ornate-frame::aft
         if(!state.exercises)state.exercises=[];
         setupFitCloud();
       }
-      // Те же адрес и развёртывание, что у веса и шагов. Отдельных настроек нет.
-      let fitBusy=false,fitAgain=false;
-      function setupFitCloud(){
-        window.addEventListener('online',()=>syncFromCloud(false));
-        if(!cloudApiUrl)$('fitCloudStatus').textContent='Локальный режим · записи хранятся в этом браузере';
-      }
-      const fitTag='journal-movement-2';
-      async function exchangeFit(url,changes){
-        const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),22000);
-        try{
-          const target=url+(url.includes('?')?'&':'?')+'diary=movement2&t='+Date.now();
-          const options={signal:abort.signal,redirect:'follow',cache:'no-store'};
-          if(changes)Object.assign(options,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({protocol:fitTag,rows:changes})});
-          const result=await fetch(target,options);
-          if(!result.ok)throw Error('request');
-          const data=await result.json();
-          if(data.protocol!==fitTag)throw Error('legacy');
-          if(!data.ok||!Array.isArray(data.rows))throw Error('format');
-          return cleanFit(data.rows);
-        }finally{clearTimeout(timer)}
-      }
-      function fitDelta(local,cloud){
-        const known=new Map(cloud.map(r=>[recordKey(r),r.updated]));
-        return local.filter(r=>!known.has(recordKey(r))||known.get(recordKey(r))<r.updated);
-      }
-      async function syncFit(){
-        const note=$('fitCloudStatus'),url=cloudApiUrl;
-        if(!url){note.textContent='Локальный режим · записи хранятся в этом браузере';return}
-        if(fitBusy){fitAgain=true;return}
-        fitBusy=true;
-        try{
-          // Старый doPost может заменять весь дневник. Ему нельзя отправлять данные упражнений.
-          let remote=await exchangeFit(url);
-          if(url!==cloudApiUrl)return;
-          const send=fitDelta(state.exercises||[],remote);
-          if(send.length){
-            note.textContent='Упражнения · отправляем изменения…';
-            remote=await exchangeFit(url,send);
-            if(url!==cloudApiUrl)return;
-            if(fitDelta(send,remote).length)throw Error('incomplete');
-          }
-          const before=JSON.stringify(state.exercises);
-          state.exercises=cleanFit([...(state.exercises||[]),...remote]);
-          if(before!==JSON.stringify(state.exercises)){
-            localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
-            renderFit();
-          }
-          note.textContent=fitAgain?'Упражнения · отправляем изменения…':'Упражнения · синхронизировано в '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
-        }catch(e){
-          if(url!==cloudApiUrl)return;
-          note.textContent=e.message==='legacy'?'Упражнения пока сохраняются в браузере. Таблица ещё не поддерживает упражнения.':'Синхронизация упражнений не подтверждена. Повторим автоматически.';
-        }finally{fitBusy=false;if(fitAgain){fitAgain=false;syncFit()}}
-      }
-
       function removeFit(ids){
         const now=Date.now();
         state.exercises=(state.exercises||[]).map(r=>ids.includes(r.participantId)?{participantId:r.participantId,date:r.date,removed:true,updated:Math.max(now,r.updated+1)}:r);
-        syncFit();
       }
 
       function bootstrap() {
@@ -3913,8 +3900,8 @@ html.dark .lady-card.ornate-frame::after,html.light .lady-card.ornate-frame::aft
         setupFit();
         renderAll();
 
-        if (cloudApiUrl) {
-          syncFromCloud(false);
+        {
+          if(cloudApiUrl)syncFromCloud(false);
           // Автообновление: подтягиваем изменения подруг без перезагрузки страницы
           setInterval(function () {
             if (!document.hidden) syncFromCloud(false);
