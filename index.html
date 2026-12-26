@@ -756,6 +756,36 @@ html.dark .lady-card.ornate-frame::after,html.light .lady-card.ornate-frame::aft
 @media(max-width:650px){#tabs [aria-selected=true]::after{width:30px;height:30px;top:-15px;right:3px}#duration::before,#duration::after{margin:0 4px}}
 @media(prefers-reduced-motion:reduce){.glint,.light-point,.twinkle,.flourish,#tabs [aria-selected=true]::after,.fit-primary.spark::after,#duration::before,#duration::after{animation:none!important;opacity:.92}}
 
+
+/* Записи за выбранный день и действия в журналах */
+.saved-day{font:14px/1.5 Arial,sans-serif;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:12px;padding:12px 0 0;border-top:1px solid var(--rule)}
+.saved-day span,#confirmMessage{white-space:pre-line;overflow-wrap:anywhere}
+.saved-day span{font-size:13px;color:var(--dust)}
+#confirmMessage{font:15px/1.55 Arial,sans-serif}
+.record-remove,#fitClear,#fitRows button.record-remove{color:var(--rose);background:transparent;border:1px solid var(--rule);padding:8px 12px;font:14px/1.3 Arial,sans-serif;border-radius:20px;white-space:nowrap;min-height:38px}
+.record-remove:hover,#fitClear:hover,#fitRows button.record-remove:hover{background:var(--pink);border-color:var(--rose)}
+#fitClear{width:100%}
+#fitRows .record-buttons{display:flex;justify-content:flex-end;align-items:center;gap:8px}
+#fitRows .record-buttons button{font-size:14px;min-height:38px}
+@media(max-width:760px){
+  .entry-list,.entry-list tbody,#fitRows table,#fitRows tbody{display:block;width:100%;min-width:0}
+  .entry-list thead,#fitRows thead{position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(50%)}
+  .entry-list tbody tr,#fitRows tbody tr{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;padding:14px 16px;border-top:1px solid var(--rule);align-items:center}
+  .entry-list tbody td,#fitRows tbody td{border:none;padding:0;min-width:0;text-align:left;overflow-wrap:anywhere;white-space:normal}
+  .entry-list tbody td:nth-child(2),#fitRows tbody td:nth-child(2){grid-row:1;grid-column:1}
+  .entry-list tbody td:first-child,#fitRows tbody td:first-child{grid-row:1;grid-column:2;text-align:right;font-size:14px}
+  .entry-list tbody td:nth-child(4){text-align:right}
+  .entry-list tbody td:last-child,#fitRows tbody td:last-child{grid-column:1/-1;text-align:right}
+  .entry-list .record-remove,#fitRows .record-buttons button{min-height:42px}
+  #fitRows tbody tr{padding:14px 0}
+  #fitRows tbody td:nth-child(n+3):nth-child(-n+5){grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}
+  #fitRows tbody td:nth-child(3):before{content:'Планка'}
+  #fitRows tbody td:nth-child(4):before{content:'Растяжка'}
+  #fitRows tbody td:nth-child(5):before{content:'Пресс'}
+  #fitRows:before{display:none}
+  #stepsCountInput,#partDailyStepsGoal{font-size:16px}
+}
+
 </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-[#B85D6F]/20">
@@ -1037,6 +1067,10 @@ html.dark .lady-card.ornate-frame::after,html.light .lady-card.ornate-frame::aft
                 Сохранить в дневник
               </button>
             </form>
+            <div class="saved-day" id="savedWeight" hidden>
+              <span id="savedWeightInfo"></span>
+              <button type="button" class="record-remove" id="savedWeightRemove">Удалить запись</button>
+            </div>
           </div>
 
           <div class="filigree-divider mt-5 pt-1">
@@ -1068,7 +1102,7 @@ html.dark .lady-card.ornate-frame::after,html.light .lady-card.ornate-frame::aft
         </div>
 
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
+          <table class="entry-list w-full text-left border-collapse">
             <thead>
               <tr class="bg-[#FAF3E8] dark:bg-[#191216]/70 text-[11px] font-semibold uppercase tracking-widest text-[#B08D57] dark:text-[#D4B475] border-b border-[#E5D7C3] dark:border-[#D4B475]/20">
                 <th class="py-3.5 px-4 sm:px-6">Дата</th>
@@ -1076,7 +1110,7 @@ html.dark .lady-card.ornate-frame::after,html.light .lady-card.ornate-frame::aft
                 <th class="py-3.5 px-4">Вес</th>
                 <th class="py-3.5 px-4">Изменение</th>
                 <th class="py-3.5 px-4 hidden md:table-cell">Заметка</th>
-                <th class="py-3.5 px-4 sm:px-6 text-right">Удалить</th>
+                <th class="py-3.5 px-4 sm:px-6 text-right">Действие</th>
               </tr>
             </thead>
             <tbody id="historyTableBody" class="divide-y divide-[#E5D7C3]/60 dark:divide-[#D4B475]/15 text-sm">
@@ -1183,7 +1217,7 @@ html.dark .lady-card.ornate-frame::after,html.light .lady-card.ornate-frame::aft
               <div class="grid grid-cols-2 gap-3">
                 <div>
                   <label for="stepsCountInput" class="block text-xs font-medium text-[#2C221E]/80 dark:text-[#F5ECE3]/80 mb-1">Шаги</label>
-                  <input type="number" id="stepsCountInput" step="100" min="100" max="100000" required placeholder="8500" class="w-full rounded-2xl border border-[#E5D7C3] dark:border-[#D4B475]/30 bg-[#FEFBF5] dark:bg-[#191216] px-3.5 py-2.5 text-sm font-semibold text-[#2C221E] dark:text-[#F5ECE3] focus:outline-none focus:border-[#B85D6F] transition" />
+                  <input type="number" id="stepsCountInput" inputmode="numeric" step="1" min="0" max="100000" required placeholder="8500" class="w-full rounded-2xl border border-[#E5D7C3] dark:border-[#D4B475]/30 bg-[#FEFBF5] dark:bg-[#191216] px-3.5 py-2.5 text-sm font-semibold text-[#2C221E] dark:text-[#F5ECE3] focus:outline-none focus:border-[#B85D6F] transition" />
                 </div>
                 <div>
                   <label for="stepsDateInput" class="block text-xs font-medium text-[#2C221E]/80 dark:text-[#F5ECE3]/80 mb-1">Дата</label>
@@ -1215,6 +1249,10 @@ html.dark .lady-card.ornate-frame::after,html.light .lady-card.ornate-frame::aft
                 Записать прогулку
               </button>
             </form>
+            <div class="saved-day" id="savedSteps" hidden>
+              <span id="savedStepsInfo"></span>
+              <button type="button" class="record-remove" id="savedStepsRemove">Удалить запись</button>
+            </div>
           </div>
 
           <div class="filigree-divider mt-5 pt-1">
@@ -1244,7 +1282,7 @@ html.dark .lady-card.ornate-frame::after,html.light .lady-card.ornate-frame::aft
         </div>
 
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
+          <table class="entry-list w-full text-left border-collapse">
             <thead>
               <tr class="bg-[#FAF3E8] dark:bg-[#191216]/70 text-[11px] font-semibold uppercase tracking-widest text-[#B08D57] dark:text-[#D4B475] border-b border-[#E5D7C3] dark:border-[#D4B475]/20">
                 <th class="py-3.5 px-4 sm:px-6">Дата</th>
@@ -1252,7 +1290,7 @@ html.dark .lady-card.ornate-frame::after,html.light .lady-card.ornate-frame::aft
                 <th class="py-3.5 px-4">Шаги</th>
                 <th class="py-3.5 px-4">Дневная норма</th>
                 <th class="py-3.5 px-4 hidden md:table-cell">Заметка</th>
-                <th class="py-3.5 px-4 sm:px-6 text-right">Удалить</th>
+                <th class="py-3.5 px-4 sm:px-6 text-right">Действие</th>
               </tr>
             </thead>
             <tbody id="stepsHistoryTableBody" class="divide-y divide-[#E5D7C3]/60 dark:divide-[#D4B475]/15 text-sm">
@@ -1281,7 +1319,7 @@ html.dark .lady-card.ornate-frame::after,html.light .lady-card.ornate-frame::aft
       <output id="duration" for="plank" aria-live="polite"></output>
       <div id="goalLine"></div>
       <div id="fitChecks"></div>
-      <div class="fit-row"><button class="fit-primary" type="submit" id="fitSubmit">Сохранить запись</button><button type="button" id="fitClear" hidden>Удалить</button></div>
+      <div class="fit-row"><button class="fit-primary" type="submit" id="fitSubmit">Сохранить запись</button><button type="button" id="fitClear" hidden>Удалить запись</button></div>
       <div class="fit-buttons"><button id="newGoal" type="button" hidden>Новая цель</button></div>
       <div id="goalEditor" hidden><label><span id="futureStart"></span><input type="text" inputmode="numeric" id="futureGoal"></label><button type="button" class="fit-primary" id="setGoal">Задать цель</button></div>
       <details id="goalHistory" hidden><summary>История целей</summary><div id="goalList"></div></details>
@@ -1415,7 +1453,7 @@ html.dark .lady-card.ornate-frame::after,html.light .lady-card.ornate-frame::aft
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label for="partDailyStepsGoal" class="block text-xs font-medium text-[#2C221E]/80 dark:text-[#F5ECE3]/80 mb-1.5">Цель шагов в день</label>
-            <input type="number" id="partDailyStepsGoal" step="500" min="1000" max="50000" required value="9000" placeholder="9000" class="w-full rounded-2xl border border-[#E5D7C3] dark:border-[#D4B475]/30 bg-[#FAF3E8] dark:bg-[#191216] px-3.5 py-2.5 text-sm font-semibold text-[#2C221E] dark:text-[#F5ECE3] focus:outline-none focus:border-[#B85D6F]" />
+            <input type="number" id="partDailyStepsGoal" inputmode="numeric" step="1" min="1" max="50000" required value="9000" placeholder="9000" class="w-full rounded-2xl border border-[#E5D7C3] dark:border-[#D4B475]/30 bg-[#FAF3E8] dark:bg-[#191216] px-3.5 py-2.5 text-sm font-semibold text-[#2C221E] dark:text-[#F5ECE3] focus:outline-none focus:border-[#B85D6F]" />
           </div>
           <div id="startDateFieldWrapper">
             <label for="partStartDate" class="block text-xs font-medium text-[#2C221E]/80 dark:text-[#F5ECE3]/80 mb-1.5">Дата начала</label>
@@ -1442,12 +1480,12 @@ html.dark .lady-card.ornate-frame::after,html.light .lady-card.ornate-frame::aft
   </div>
 
   <!-- Модальное окно подтверждения -->
-  <div id="confirmModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-[#2C221E]/45 dark:bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage" class="hidden fixed inset-0 z-50 overflow-y-auto bg-[#2C221E]/45 dark:bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-[#FEFBF5] dark:bg-[#241A20] rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-[#E5D7C3] dark:border-[#D4B475]/35 animate-in">
       <h3 id="confirmTitle" class="font-serif italic text-2xl font-semibold text-[#2C221E] dark:text-[#F5ECE3]">Подтвердите действие</h3>
       <p id="confirmMessage" class="font-editorial text-xs sm:text-sm text-[#2C221E]/75 dark:text-[#F5ECE3]/75 mt-2 leading-relaxed">Вы уверены?</p>
       <div class="mt-6 flex items-center justify-end gap-2.5">
-        <button type="button" onclick="window.closeConfirmModal()" class="px-4 py-2 rounded-full text-xs font-medium text-[#2C221E]/75 dark:text-[#F5ECE3]/75 hover:bg-[#FAF3E8] dark:hover:bg-[#2E2229] transition cursor-pointer">
+        <button type="button" id="confirmCancel" onclick="window.closeConfirmModal()" class="px-4 py-2 rounded-full text-xs font-medium text-[#2C221E]/75 dark:text-[#F5ECE3]/75 hover:bg-[#FAF3E8] dark:hover:bg-[#2E2229] transition cursor-pointer">
           Отмена
         </button>
         <button type="button" id="confirmActionBtn" onclick="window.executeConfirmAction()" class="px-4 py-2 rounded-full text-xs font-semibold text-white bg-[#B85D6F] hover:bg-[#A34D5E] transition cursor-pointer">
@@ -1953,8 +1991,8 @@ html.dark .lady-card.ornate-frame::after,html.light .lady-card.ornate-frame::aft
           const first = preferLocal ? remoteList : localList;
           const second = preferLocal ? localList : remoteList;
           const m = new Map();
-          first.forEach(function (i) { m.set(keyFn(i), i); });
-          second.forEach(function (i) { m.set(keyFn(i), i); });
+          first.forEach(function (i) { if(!deleted.has(i.id))m.set(keyFn(i), i); });
+          second.forEach(function (i) { if(!deleted.has(i.id))m.set(keyFn(i), i); });
           return Array.from(m.values()).filter(function (i) { return !deleted.has(i.id); });
         }
 
@@ -2049,6 +2087,11 @@ html.dark .lady-card.ornate-frame::after,html.light .lady-card.ornate-frame::aft
           if(!full && state.exercises.some(r=>!r.removed&&!state.participants.some(p=>p.id===r.participantId)&&!fromServer.some(t=>t.participantId===r.participantId)))throw Error('Сначала восстановите профили участниц из архива.');
           const send=cleanFit(state.exercises);
           const missing=unsent(send,fromServer);
+          // Если при удалении сеть была недоступна, повторяем только удаление
+          // по исходному ID, сохраняя остальные данные свежей версии из таблицы.
+          const removedIds=new Set(state.deletedIds);
+          const deletions=[...(remote.entries||[]),...(remote.stepEntries||[])].filter(r=>removedIds.has(r.id)).map(r=>r.id);
+          const drop=new Set(deletions);
           if(!full && missing && !remote.empty){
             const known=new Set((remote.participants||remote.users).map(p=>p.id));
             if(send.some(r=>!r.removed&&!known.has(r.participantId)&&!fromServer.some(t=>t.participantId===r.participantId)))throw Error('В таблице пока нет нужного профиля. Упражнения сохранены в браузере.');
@@ -2058,8 +2101,13 @@ html.dark .lady-card.ornate-frame::after,html.light .lady-card.ornate-frame::aft
             updateCloudStatusUI('local');return;
           }
           if(missing&&mode==='pull'&&!show&&Date.now()-rejectedAt<300000)throw Error('Скрипт не вернул упражнения. Записи есть в браузере.');
-          if(full||missing){
+          if(full||missing||deletions.length){
             const payload=full?{...remote,...buildCloudPayload()}:{...remote,exercises:send,updatedAt:new Date().toISOString()};
+            if(deletions.length){
+              payload.entries=payload.entries.filter(r=>!drop.has(r.id));
+              payload.stepEntries=payload.stepEntries.filter(r=>!drop.has(r.id));
+              payload.deletedIds=[...new Set([...(payload.deletedIds||[]),...deletions])];
+            }
             delete payload.empty;
             if(!payload.exercises.length&&!Object.prototype.hasOwnProperty.call(remote,'exercises'))delete payload.exercises;
             const body=JSON.stringify(payload);
@@ -2075,8 +2123,12 @@ html.dark .lady-card.ornate-frame::after,html.light .lady-card.ornate-frame::aft
             } finally {clearTimeout(timeout)}
             if(url!==cloudApiUrl)return;
             // Успешный HTTP-ответ не доказывает, что старый скрипт сохранил новое поле.
-            if(send.length){
+            if(send.length||deletions.length){
               const check=await fetchCloud();
+              if(deletions.length && (!Array.isArray(check.entries)||!Array.isArray(check.stepEntries)||
+                [...check.entries,...check.stepEntries].some(r=>drop.has(r.id)))){
+                throw Error('Таблица не подтвердила удаление. Повторим синхронизацию.');
+              }
               if(url!==cloudApiUrl)return;
               const confirmed=mergeFitCloud(check);
               if(check.empty||unsent(send,confirmed)){
@@ -2095,7 +2147,7 @@ html.dark .lady-card.ornate-frame::after,html.light .lady-card.ornate-frame::aft
           updateCloudStatusUI('error');
           const msg=err.name==='AbortError'||err.name==='TypeError'?'Нет связи с таблицей. Повторим автоматически.':err.message;
           if(state.exercises?.length)note.textContent=msg;
-          if(show||mode==='exercise')showToast(msg,'error');
+          if(show||mode==='exercise'||mode==='remove')showToast(msg,'error');
         }finally{
           if(url===cloudApiUrl){persistLocal();if(before!==dataSig())renderAll()}
         }
@@ -2339,6 +2391,7 @@ html.dark .lady-card.ornate-frame::after,html.light .lady-card.ornate-frame::aft
         renderFilterChips();
         renderParticipantCards();
         renderParticipantSelects();
+        showSavedDay();
         renderSectionTabs();
         renderChartModeButtons();
         renderStepsChartModeButtons();
@@ -2486,7 +2539,7 @@ html.dark .lady-card.ornate-frame::after,html.light .lady-card.ornate-frame::aft
 
                 '<div class="flex items-center gap-1.5">' +
                   '<button type="button" onclick="window.openParticipantModal(\'' + p.id + '\')" class="px-2.5 py-1 rounded-full text-[11px] font-medium text-[#2C221E]/75 dark:text-[#F5ECE3]/75 border border-[#E5D7C3] dark:border-[#D4B475]/30 hover:border-[#B85D6F] transition cursor-pointer">Изм.</button>' +
-                  '<button type="button" onclick="window.openConfirmModal(\'deleteParticipant\', \'' + p.id + '\')" class="px-2 py-1 rounded-full text-[11px] text-[#2C221E]/45 dark:text-[#F5ECE3]/45 hover:text-[#B85D6F] transition cursor-pointer" title="Удалить">✕</button>' +
+                  '<button type="button" onclick="window.openConfirmModal(\'deleteParticipant\', \'' + p.id + '\')" class="px-2 py-1 rounded-full text-[11px] text-[#2C221E]/45 dark:text-[#F5ECE3]/45 hover:text-[#B85D6F] transition cursor-pointer" title="Удалить профиль и все его записи" aria-label="Удалить профиль и все его записи">✕</button>' +
                 '</div>' +
               '</div>' +
 
@@ -2835,7 +2888,7 @@ html.dark .lady-card.ornate-frame::after,html.light .lady-card.ornate-frame::aft
             if (!stepMap.has(date)) return null;
             const s = stepMap.get(date);
             if (state.stepsChartMode === 'goalPct') {
-              return goal > 0 ? Math.round((s / goal) * 100) : 0;
+              return goal > 0 ? stepPercent(s,goal) : 0;
             }
             return s;
           });
@@ -2979,7 +3032,7 @@ html.dark .lady-card.ornate-frame::after,html.light .lady-card.ornate-frame::aft
             '<td class="py-3.5 px-4 font-serif italic text-base font-bold text-[#2C221E] dark:text-[#F5ECE3] whitespace-nowrap">' + Number(entry.weight).toFixed(1) + ' кг</td>' +
             '<td class="py-3.5 px-4 whitespace-nowrap">' + diffHtml + '</td>' +
             '<td class="py-3.5 px-4 font-editorial italic text-[#2C221E]/65 dark:text-[#F5ECE3]/65 text-xs hidden md:table-cell max-w-xs truncate">' + (entry.note ? escapeHtml(entry.note) : '<span class="opacity-40">—</span>') + '</td>' +
-            '<td class="py-3.5 px-4 sm:px-6 text-right whitespace-nowrap"><button type="button" onclick="window.deleteEntry(\'' + entry.id + '\')" class="px-2.5 py-1 rounded-full text-xs text-[#2C221E]/45 dark:text-[#F5ECE3]/45 hover:text-[#B85D6F] transition cursor-pointer" title="Удалить запись">✕</button></td>' +
+            '<td class="py-3.5 px-4 sm:px-6 text-right whitespace-nowrap"><button type="button" onclick="window.deleteEntry(\'' + entry.id + '\')" class="record-remove" aria-label="Удалить запись · ' + esc(p.name) + ' · ' + formatDateRu(entry.date) + '">Удалить</button></td>' +
           '</tr>';
         }).join('');
       }
@@ -3009,8 +3062,8 @@ html.dark .lady-card.ornate-frame::after,html.light .lady-card.ornate-frame::aft
         tbody.innerHTML = filteredEntries.map(function (entry) {
           const p = participantMap.get(entry.participantId);
           const goal = Number(p.dailyStepsGoal) || 9000;
-          const pct = goal > 0 ? Math.round((Number(entry.steps) / goal) * 100) : 0;
-          const achieved = pct >= 100;
+          const pct = goal > 0 ? stepPercent(Number(entry.steps),goal) : 0;
+          const achieved = Number(entry.steps) >= goal;
 
           return '<tr class="hover:bg-[#FAF3E8]/70 dark:hover:bg-[#2E2229]/60 transition">' +
             '<td class="py-3.5 px-4 sm:px-6 font-editorial italic text-[#2C221E]/80 dark:text-[#F5ECE3]/80 whitespace-nowrap">' + formatDateRu(entry.date) + '</td>' +
@@ -3021,7 +3074,7 @@ html.dark .lady-card.ornate-frame::after,html.light .lady-card.ornate-frame::aft
                 ? 'bg-[#688870]/15 text-[#45674D] dark:text-[#98C1A0] border border-[#688870]/30'
                 : 'border border-[#E5D7C3] text-[#2C221E]/75 dark:text-[#F5ECE3]/75') + '">' + pct + '% ' + (achieved ? '<i class="glint" aria-label="Цель достигнута"></i>' : '') + '</span></td>' +
             '<td class="py-3.5 px-4 font-editorial italic text-[#2C221E]/65 dark:text-[#F5ECE3]/65 text-xs hidden md:table-cell max-w-xs truncate">' + (entry.note ? escapeHtml(entry.note) : '<span class="opacity-40">—</span>') + '</td>' +
-            '<td class="py-3.5 px-4 sm:px-6 text-right whitespace-nowrap"><button type="button" onclick="window.deleteStepEntry(\'' + entry.id + '\')" class="px-2.5 py-1 rounded-full text-xs text-[#2C221E]/45 dark:text-[#F5ECE3]/45 hover:text-[#B85D6F] transition cursor-pointer" title="Удалить запись">✕</button></td>' +
+            '<td class="py-3.5 px-4 sm:px-6 text-right whitespace-nowrap"><button type="button" onclick="window.deleteStepEntry(\'' + entry.id + '\')" class="record-remove" aria-label="Удалить запись · ' + esc(p.name) + ' · ' + formatDateRu(entry.date) + '">Удалить</button></td>' +
           '</tr>';
         }).join('');
       }
@@ -3035,6 +3088,11 @@ html.dark .lady-card.ornate-frame::after,html.light .lady-card.ornate-frame::aft
           noteInput.value = tagText;
           noteInput.focus();
         }
+      }
+
+      function stepPercent(count,goal){
+        const pct=Math.round(count*1000/goal)/10;
+        return count<goal?Math.min(99.9,pct):pct;
       }
 
       function setQuickSteps(count) {
@@ -3109,6 +3167,8 @@ html.dark .lady-card.ornate-frame::after,html.light .lady-card.ornate-frame::aft
         });
 
         if (existingIndex > -1) {
+          const prev=state.entries[existingIndex];
+          if(Number(prev.weight)!==weight && !confirm('Заменить вес за '+formatDateRu(date)+'?\n'+pBefore.name+' · '+prev.weight+' кг на '+weight+' кг'))return;
           state.entries[existingIndex].weight = weight;
           if (note) state.entries[existingIndex].note = note;
           showToast('Запись о весе за эту дату обновлена');
@@ -3145,11 +3205,15 @@ html.dark .lady-card.ornate-frame::after,html.light .lady-card.ornate-frame::aft
       function handleAddSteps(event) {
         if (event) event.preventDefault();
         const participantId = document.getElementById('stepsParticipant').value;
-        const steps = parseInt(document.getElementById('stepsCountInput').value, 10);
+        const steps = $('stepsCountInput').valueAsNumber;
         const date = document.getElementById('stepsDateInput').value;
         const note = (document.getElementById('stepsNoteInput').value || '').trim();
 
-        if (!participantId || isNaN(steps) || !date) {
+        if (!Number.isSafeInteger(steps) || steps<0 || steps>100000) {
+          showToast('Введите целое число шагов от 0 до 100 000','error');
+          return;
+        }
+        if (!participantId || !date) {
           showToast('Укажите участницу, шаги и дату', 'error');
           return;
         }
@@ -3159,6 +3223,9 @@ html.dark .lady-card.ornate-frame::after,html.light .lady-card.ornate-frame::aft
         });
 
         if (existingIndex > -1) {
+          const prev=state.stepEntries[existingIndex];
+          const person=state.participants.find(p=>p.id===participantId);
+          if(Number(prev.steps)!==steps && !confirm('Заменить шаги за '+formatDateRu(date)+'?\n'+person.name+' · '+formatNumberSpaced(prev.steps)+' на '+formatNumberSpaced(steps)))return;
           state.stepEntries[existingIndex].steps = steps;
           if (note) state.stepEntries[existingIndex].note = note;
           showToast('Запись о шагах за эту дату обновлена');
@@ -3189,21 +3256,88 @@ html.dark .lady-card.ornate-frame::after,html.light .lady-card.ornate-frame::aft
         }
       }
 
-      function deleteEntry(entryId) {
-        state.deletedIds.push(entryId);
-        state.entries = state.entries.filter(function (e) { return e.id !== entryId; });
-        saveState(true);
-        renderAll();
-        showToast('Запись о весе удалена');
+      // Удаляем только выбранный замер. Профиль, цели и остальные разделы сохраняются.
+      const savedDayFields = {
+        entries: ['entryParticipant','entryDate','savedWeight'],
+        stepEntries: ['stepsParticipant','stepsDateInput','savedSteps']
+      };
+      function entrySummary(kind,row){
+        if(kind==='entries')return 'Вес · '+Number(row.weight).toLocaleString('ru-RU')+' кг';
+        if(kind==='stepEntries')return 'Шаги · '+formatNumberSpaced(row.steps);
+        const parts=[];
+        if(row.seconds!=null)parts.push('Планка · '+timeLabel(row.seconds));
+        if(row.stretch!=null)parts.push('Растяжка · '+(row.stretch?'сделано':'не сделано'));
+        if(row.abs!=null)parts.push('Пресс · '+(row.abs?'сделано':'не сделано'));
+        return parts.join('\n')||'Упражнения за день';
+      }
+      function showSavedDay(){
+        for(const [kind,[person,day,panel]] of Object.entries(savedDayFields)){
+          const row=state[kind].find(r=>r.participantId===$(person).value&&r.date===$(day).value);
+          const box=$(panel);
+          box.hidden=!row;
+          if(row){
+            const name=state.participants.find(p=>p.id===row.participantId)?.name||'';
+            $(panel+'Info').textContent=name+' · '+formatDateRu(row.date)+'\n'+entrySummary(kind,row);
+            $(panel+'Remove').onclick=()=>requestRemove(kind,row);
+          }else $(panel+'Remove').onclick=null;
+        }
+      }
+      function setupRecordActions(){
+        for(const [person,day] of Object.values(savedDayFields)){
+          $(person).onchange=showSavedDay;
+          $(day).oninput=$(day).onchange=showSavedDay;
+        }
+        $('confirmModal').onkeydown=event=>{
+          if(event.key==='Escape'){event.preventDefault();closeConfirmModal()}
+          if(event.key==='Tab'){
+            event.preventDefault();
+            (document.activeElement===$('confirmCancel')?$('confirmActionBtn'):$('confirmCancel')).focus();
+          }
+        };
+      }
+      function requestRemove(kind,row){
+        if(!row)return;
+        const {participantId:who,date}=row;
+        const person=state.participants.find(p=>p.id===who);
+        const exercise=kind==='exercises';
+        if(!person||!validDate(date)||(!exercise&&!row.id))return;
+        const sameRow=r=>r.participantId===who&&r.date===date&&(exercise?!r.removed:r.id===row.id);
+        const snapshot=JSON.stringify(row);
+        const name=person.name;
+        const isCurrent=()=>who===$('fitWho').value&&date===$('fitDate').value;
+        const detail=exercise?'Будут удалены перечисленные упражнения за этот день. Цели сохранятся.':'Другие записи и профиль сохранятся.';
+        const warning=exercise&&isCurrent()&&dirty?'\nНесохранённые изменения в этой форме будут сброшены.':'';
+        $('confirmTitle').textContent=exercise?'Удалить упражнения за день?':kind==='entries'?'Удалить запись о весе?':'Удалить запись о шагах?';
+        $('confirmMessage').textContent=name+' · '+formatDateRu(date)+'\n'+entrySummary(kind,row)+(row.note?'\n'+row.note:'')+'\n\n'+detail+warning;
+        $('confirmActionBtn').textContent='Удалить запись';
+        pendingConfirmCallback=()=>{
+          const item=state[kind].find(sameRow);
+          if(!item||JSON.stringify(item)!==snapshot||!state.participants.some(p=>p.id===who&&p.name===name)){
+            showToast('Запись изменилась. Проверьте её перед удалением.','error');return;
+          }
+          if(exercise){
+            if(!commitFit([newRow(who,date,{removed:true})]))return;
+            if(isCurrent())fillDay();
+            renderWeek();compare();
+          }else{
+            const next={...state,[kind]:state[kind].filter(r=>r!==item),deletedIds:[...new Set([...state.deletedIds,item.id])]};
+            try{localStorage.setItem(STORAGE_KEY,JSON.stringify(next))}
+            catch(e){showToast('Не удалось сохранить удаление. Запись оставлена в журнале.','error');return}
+            state=next;
+            renderAll();
+            if(cloudApiUrl)enqueueCloud('remove',false);
+          }
+          showToast('Запись удалена · '+name+' · '+formatDateRu(date));
+        };
+        $('confirmModal').classList.remove('hidden');
+        $('confirmCancel').focus();
+      }
+      function deleteEntry(id){requestRemove('entries',state.entries.find(r=>r.id===id))}
+      function deleteStepEntry(id){requestRemove('stepEntries',state.stepEntries.find(r=>r.id===id))}
+      function deleteExerciseDay(who,date){
+        requestRemove('exercises',rowsOf(who).find(r=>r.date===date));
       }
 
-      function deleteStepEntry(stepId) {
-        state.deletedIds.push(stepId);
-        state.stepEntries = state.stepEntries.filter(function (e) { return e.id !== stepId; });
-        saveState(true);
-        renderAll();
-        showToast('Запись о прогулке удалена');
-      }
 
       // ==========================================
       // МОДАЛЬНОЕ ОКНО УЧАСТНИЦЫ
@@ -3280,7 +3414,10 @@ html.dark .lady-card.ornate-frame::after,html.light .lady-card.ornate-frame::aft
         const name = (document.getElementById('partName').value || '').trim();
         const startWeight = parseFloat(document.getElementById('partStartWeight').value);
         const targetWeight = parseFloat(document.getElementById('partTargetWeight').value);
-        const dailyStepsGoal = parseInt(document.getElementById('partDailyStepsGoal').value, 10) || 9000;
+        const dailyStepsGoal = $('partDailyStepsGoal').valueAsNumber;
+        if(!Number.isSafeInteger(dailyStepsGoal)||dailyStepsGoal<1||dailyStepsGoal>50000){
+          showToast('Укажите цель от 1 до 50 000 шагов целым числом','error');return;
+        }
         const startDate = document.getElementById('partStartDate').value || today();
 
         if (!name || isNaN(startWeight) || isNaN(targetWeight)) {
@@ -3324,6 +3461,7 @@ html.dark .lady-card.ornate-frame::after,html.light .lady-card.ornate-frame::aft
           const stepsSel = document.getElementById('stepsParticipant');
           if (entrySel) entrySel.value = newId;
           if (stepsSel) stepsSel.value = newId;
+          showSavedDay();
           closeParticipantModal();
           showToast('Участница «' + name + '» добавлена');
           return;
@@ -3637,7 +3775,7 @@ html.dark .lady-card.ornate-frame::after,html.light .lady-card.ornate-frame::aft
         if(goal!==goalOf(who,date))records.push(newRow(who,'goal:'+date,{seconds:goal,removed:goal===null}));
         const filled=seconds!=null||draft.stretch!=null||draft.abs!=null;
         if(filled)records.push(newRow(who,date,{seconds,...draft}));
-        else if(!$('fitClear').hidden){showToast('Чтобы очистить день, нажмите «Удалить».','error');return}
+        else if(!$('fitClear').hidden){showToast('Чтобы очистить день, нажмите «Удалить запись».','error');return}
         if(!records.length){showToast('Введите время, задайте цель или отметьте упражнение.','error');return}
         if(!commitFit(records))return;
         dirty=false;
@@ -3738,7 +3876,7 @@ html.dark .lady-card.ornate-frame::after,html.light .lady-card.ornate-frame::aft
         }else box.innerHTML='<div class="fit-empty">'+(!users.length?'Выберите участницу для сравнения':plotMode==='goal'?'Укажите личную цель и время планки':plotMode==='percent'?'Нужен хотя бы один ненулевой результат':'За этот период записей о планке пока нет')+'</div>';
         $('fitCompare').innerHTML=users.length?`<table><thead><tr><th>Участница</th><th>Планка за период</th><th>Рекорд за всё время*</th><th>Растяжка</th><th>Пресс</th></tr></thead><tbody>${all.map(({p,rows,goal,history})=>`<tr><th>${colored(p)}</th><td>${timeLabel(rows.some(r=>r.seconds!=null)?rows.reduce((n,r)=>n+(r.seconds||0),0):null)}<small>Серия · ${dayLabel(streak(rows,'seconds',end))}</small></td><td>${timeLabel(maxTime(history))}<small>Цель · ${timeLabel(goal)}</small></td>${habit(rows,'stretch',start,end)}${habit(rows,'abs',start,end)}</tr>`).join('')}</tbody></table><small>* По состоянию на конец периода.</small>`:'';
         const list=all.flatMap(({p,rows})=>rows.map(r=>({p,r}))).sort((a,b)=>b.r.date.localeCompare(a.r.date));
-        $('fitRows').innerHTML=list.length?`<table><thead><tr><th>Дата</th><th>Участница</th><th>Планка</th><th>Растяжка</th><th>Пресс</th><th></th></tr></thead><tbody>${list.map(({r,p})=>`<tr><td>${formatDateRu(r.date)}</td><td>${colored(p)}</td><td>${timeLabel(r.seconds)}</td><td>${flag(r.stretch)}</td><td>${flag(r.abs)}</td><td><button data-day="${r.date}" data-who="${esc(p.id)}">Изменить</button></td></tr>`).join('')}</tbody></table>`:'<p>В выбранном периоде нет записей.</p>';
+        $('fitRows').innerHTML=list.length?`<table><thead><tr><th>Дата</th><th>Участница</th><th>Планка</th><th>Растяжка</th><th>Пресс</th><th>Действия</th></tr></thead><tbody>${list.map(({r,p})=>`<tr><td>${formatDateRu(r.date)}</td><td>${colored(p)}</td><td>${timeLabel(r.seconds)}</td><td>${flag(r.stretch)}</td><td>${flag(r.abs)}</td><td><div class="record-buttons"><button type="button" data-day="${r.date}" data-who="${esc(p.id)}">Изменить</button><button type="button" data-remove-day="${r.date}" data-who="${esc(p.id)}" class="record-remove" aria-label="Удалить упражнения · ${esc(p.name)} · ${formatDateRu(r.date)}">Удалить</button></div></td></tr>`).join('')}</tbody></table>`:'<p>В выбранном периоде нет записей.</p>';
       }
 
       // Адаптивный SVG. Графики и подсказки работают без подключения к сети.
@@ -3854,11 +3992,10 @@ html.dark .lady-card.ornate-frame::after,html.light .lady-card.ornate-frame::aft
           draft[k]=draft[k]===v?null:v;dirty=true;paintChecks();
           $('fitChecks').querySelector('[data-check="'+k+'"][data-flag="'+v+'"]').focus({preventScroll:true});
         };
-        $('fitClear').onclick=()=>{
-          if(!confirm('Удалить запись об упражнениях за '+formatDateRu($('fitDate').value)+'? Личная цель сохранится.'))return;
-          if(commitFit([newRow($('fitWho').value,$('fitDate').value,{removed:true})])){fillDay();renderWeek();compare();showToast('Запись удалена')}
-        };
+        $('fitClear').onclick=()=>deleteExerciseDay($('fitWho').value,$('fitDate').value);
         $('weekGrid').onclick=$('fitRows').onclick=e=>{
+          const remove=e.target.closest('[data-remove-day]');
+          if(remove){deleteExerciseDay(remove.dataset.who,remove.dataset.removeDay);return}
           const b=e.target.closest('[data-day]');if(!b)return;
           openDay(b.dataset.day,b.dataset.who);
           if(b.dataset.who)$('fitForm').scrollIntoView({block:'center'});
@@ -3898,6 +4035,7 @@ html.dark .lady-card.ornate-frame::after,html.light .lady-card.ornate-frame::aft
 
         loadState();
         setupFit();
+        setupRecordActions();
         renderAll();
 
         {
